@@ -1,0 +1,10 @@
+---
+import { PROFILE } from "../content";
+import { url } from "../lib/site";
+---
+<section class="scene about" id="about">
+  <div class="desk cover"><canvas width="1280" height="720" aria-hidden="true"></canvas><img loading="lazy" decoding="async" src={url("/scene/desk.webp")} alt={`A framed photo of ${PROFILE.firstNames} ${PROFILE.lastName} on a grand piano, beside a laptop, coffee and sheet music`} /></div>
+  <div class="wide veil"></div>
+  <div class="say"><h2 class="heading">About <em>me</em></h2><p>{PROFILE.about}</p>
+    {PROFILE.resume ? <a class="btn" href={url(PROFILE.resume)} target="_blank" rel="noopener">Read my résumé</a> : <span class="btn" aria-disabled="true">Résumé coming soon</span>}</div>
+</section>

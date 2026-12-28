@@ -1,0 +1,74 @@
+/* The request letter: cream paper from the red envelope, with blanks to fill in */
+.request { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; padding: 24px; border: 0; background: none; overflow: auto; overscroll-behavior: contain; color: #29170e; }
+.request[open] { display: grid; }
+.request::backdrop { background: #050201d9; }
+html:has(.request[open]) { overflow: hidden; scrollbar-gutter: stable; }
+.letter { --ink: #29170e; --rule: #b08a5c; --wrong: #a3160c; --lh: 60px; --size: 30px; position: relative; width: 100%; max-width: 780px; margin: auto; padding: 50px 70px 40px; background: linear-gradient(125deg, #f0d9b6, #fbecd2 45%, #efd3ab); box-shadow: 0 40px 90px #000; rotate: -.6deg; animation: letter .55s cubic-bezier(.2, .75, .2, 1); }
+.letter::before { content: ""; position: absolute; inset: 0 0 auto; height: 10px; background: repeating-linear-gradient(115deg, #8c1d14 0 26px, #f6e4c6 26px 40px, #c08436 40px 66px, #f6e4c6 66px 80px); }
+@keyframes letter { from { transform: translateY(70px) rotate(2deg); opacity: 0; } }
+.letterhead { color: var(--ink); --accent: #a5511f; } .letterhead .mark { height: 50px; }
+.letter h2 { margin: 26px 0 6px; font-size: 42px; letter-spacing: -.015em; }
+.letter form { font: 500 var(--size)/var(--lh) var(--serif); }
+.letter form p { margin: 0; }
+
+/* a blank */
+.field { position: relative; display: inline-block; max-width: 100%; line-height: 40px; }
+.letter :is(input:not([type=radio]), textarea) { border: 0; border-radius: 0; outline: 0; background: none; color: var(--ink); caret-color: #8c1d14; font: italic 600 var(--size)/40px var(--serif); }
+.letter .field input { width: 300px; max-width: 100%; height: 42px; padding: 0 8px 2px; border-bottom: 2px solid var(--rule); transition: border-color .2s, background .2s; }
+.letter .field input[name=name] { width: 210px; }
+@supports (field-sizing: content) { .letter .field input, .letter .field input[name=name] { width: auto; min-width: 300px; field-sizing: content; } .letter .field input[name=name] { min-width: 210px; } }
+.letter ::placeholder { color: #7a5c3d; opacity: 1; font-weight: 500; }
+.letter .field input:is(:hover, :focus) { border-color: #8c1d14; } .letter .field input:focus { background: linear-gradient(#0000 40%, #ffc27a59); }
+.field input:-webkit-autofill { -webkit-text-fill-color: var(--ink); box-shadow: inset 0 0 0 99px #f8e6ca; }
+.field small { z-index: 1; pointer-events: none; position: absolute; left: 8px; top: 43px; white-space: nowrap; font: 700 14px/17px var(--sans); color: var(--wrong); }
+.letter .field.wrong input { border-color: var(--wrong); color: var(--wrong); }
+
+/* the idea: ruled lines, the first one beginning after the label */
+.idea { display: block; line-height: var(--lh); }
+.idea label { position: absolute; left: 0; top: 0; }
+.letter .idea textarea { --line: repeating-linear-gradient(#0000 0 calc(var(--lh) - 10.6px), var(--rule) calc(var(--lh) - 9.6px) calc(var(--lh) - 8.6px), #0000 calc(var(--lh) - 7.6px) var(--lh)); display: block; width: 100%; min-height: calc(var(--lh) * 2); padding: 0 8px; overflow: hidden; resize: none; line-height: var(--lh); text-indent: var(--indent, 200px); background: var(--line) 100% 0 / calc(100% - var(--indent, 200px)) var(--lh) no-repeat, var(--line) 0 var(--lh) / 100% 100% no-repeat; }
+.idea:is(:hover, :focus-within) { --rule: #8c1d14; } .idea.wrong { --rule: var(--wrong); }
+.idea small { left: calc(var(--indent, 200px) + 8px); top: calc(var(--lh) - 5px); }
+
+/* the choice */
+.choice { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 14px 0 6px; border: 0; }
+.choice legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.choice label { position: relative; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice span { display: block; padding: 0 20px 4px; border-radius: 30px; box-shadow: inset 0 0 0 1.5px var(--rule); font: italic 600 var(--size)/44px var(--serif); color: #5f412b; transition: background .2s, color .2s; }
+.choice input:checked + span { background: #8c1d14; box-shadow: none; color: #fff1d8; }
+.choice input:focus-visible + span { outline: 3px solid #8c1d14; outline-offset: 3px; }
+
+/* the seal sends it */
+.sign { display: flex; align-items: center; justify-content: flex-end; gap: 24px; margin-top: 14px; }
+.request-note { flex: 1; font: 700 16px/1.45 var(--sans); color: var(--wrong); }
+.seal-button { display: flex; align-items: center; gap: 20px; font: italic 600 34px/1.1 var(--serif); color: var(--ink); text-align: right; }
+.wax { flex: none; display: grid; place-items: center; width: 104px; height: 104px; border-radius: 47% 53% 51% 49% / 52% 48% 54% 46%; background: radial-gradient(circle at 34% 28%, #d8483a, #9c1c12 52%, #6d0f08); box-shadow: 0 9px 16px #4a1a0a88, inset 0 2px 3px #ff9a8a88, inset 0 -5px 8px #3a0502aa; color: #5a0a05; --accent: #5a0a05; transition: scale .16s, rotate .3s, box-shadow .16s; }
+.wax .mark { box-sizing: content-box; width: 50px; height: 34px; padding: 21px 13px; border-radius: 50%; box-shadow: inset 0 3px 5px #3a0502cc, 0 1px 1px #ff9a8a88; }
+.seal-button:active .wax, .seal-button:disabled .wax { scale: .92; box-shadow: 0 3px 6px #4a1a0a88, inset 0 2px 3px #ff9a8a88, inset 0 -5px 8px #3a0502aa; }
+.seal-button:focus-visible { outline: none; } .seal-button:focus-visible .wax { outline: 3px solid #8c1d14; outline-offset: 5px; }
+.letter .caret { animation: none; }
+
+.request-close { position: absolute; right: 24px; top: 30px; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; }
+.request-close svg { width: 20px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.letter button:focus-visible { outline-color: #8c1d14; }
+.trap { position: absolute; left: -9999px; }
+.request-done { outline: none; } .request-done p { max-width: 46ch; font-size: 19px; } .request-done h2 { font-style: italic; font-size: 50px; }
+.send { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin: 28px 0 12px; }
+.request-back { min-height: 48px; font-weight: 700; text-decoration: underline; text-decoration-color: #8c1d14; text-underline-offset: 6px; }
+@media (hover: hover) { .request-close:hover { background: #8c1d141f; } .seal-button:not(:disabled):hover .wax { rotate: -7deg; scale: 1.05; } .choice input:not(:checked):hover + span { background: #8c1d1414; color: #8c1d14; } }
+
+/* the pen: its nib sits on the pointer, with a fine line to show the exact place */
+.cursor b { display: none; position: absolute; left: -8.4px; top: -6.5px; width: 52px; height: 52px; filter: drop-shadow(1px 3px 3px #0009); transform-origin: 16% 12.5%; transition: rotate .15s; }
+.request .cursor b { background: url("/scene/pen.webp") 0 0 / 100% 100%; }
+.cursor.writing b { display: block; } .cursor.writing > :is(img, i, span) { display: none; } .cursor.writing.down b { rotate: -9deg; }
+.cursor.writing::before { content: ""; position: absolute; left: -1px; top: -13px; width: 2px; height: 26px; border-radius: 1px; background: #8c1d14; }
+
+@media (max-width: 700px) {
+  .request { padding: 8px; } .letter { --lh: 48px; --size: 23px; padding: 30px 22px 22px; rotate: 0deg; } .letterhead .mark { height: 40px; } .letter h2 { margin-top: 16px; font-size: 34px; }
+  .letter form p:not(.request-note) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; } .field:not(.idea) { flex: 1 1 200px; } .field.wrong:not(.idea) { padding-bottom: 16px; }
+  .letter .field input, .letter .field input[name=name] { width: 100%; min-width: 0; }
+  .choice span { padding: 0 15px 3px; line-height: 40px; } .sign { flex-wrap: wrap; margin-top: 14px; } .request-note:empty { display: none; } .seal-button { font-size: 28px; gap: 14px; } .wax { width: 84px; height: 84px; } .wax .mark { padding: 13px 7px; } .request-close { right: 12px; top: 20px; }
+}
+@media (max-height: 860px) and (min-width: 701px) { .letter { --lh: 54px; padding-block: 34px 24px; } .letterhead .mark { height: 40px; } .letter h2 { margin-top: 12px; font-size: 38px; } .choice { padding: 14px 0 4px; } .sign { margin-top: 2px; } }
+@media (max-height: 740px) and (min-width: 701px) { .request { padding: 12px; } .letter { --lh: 46px; --size: 26px; padding-block: 34px 14px; } .letterhead { display: none; } .letter h2 { margin-top: 0; } .choice span { line-height: 38px; } .letter .field input { height: 36px; } .field small { top: 39px; font-size: 13px; line-height: 14px; } .seal-button { font-size: 28px; } .wax { width: 82px; height: 82px; } .wax .mark { padding: 11px 5px; } }

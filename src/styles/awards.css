@@ -1,0 +1,7 @@
+/* The page with every award */
+/* 2440px is the middle of the three lights in the wall picture */
+body { background: linear-gradient(#0b060400 300px, #0b0604 860px), linear-gradient(90deg, #0b0604, #0b060400 18% 82%, #0b0604), #0c0502 url("/scene/wall.webp") 0 0 / 3440px 900px no-repeat; background-position: 0 0, 0 0, calc(50vw - 2440px) 0; }
+main .certificate { margin-top: 30px; }
+h1 { margin-top: 26px; text-shadow: 0 2px 14px #000; }
+@media (min-width: 900px) { .head { margin-top: 30px; } h1 { margin-top: 10px; } }
+@media (max-width: 640px) { main .certificate { width: auto; margin-inline: -8px; } }

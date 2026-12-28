@@ -1,0 +1,19 @@
+---
+import { EXPERIENCE } from "../content";
+import { url } from "../lib/site";
+const n = EXPERIENCE.length, gap = n > 1 ? Math.min(396, 1048 / (n - 1)) : 0, first = 532 - gap * (n - 1) / 2;
+---
+<section class="scene experience" id="experience">
+  <div class="rail"><img loading="lazy" decoding="async" class="wide" src={url("/scene/rail.webp")} alt="" /></div>
+  <h2 class="heading">Experience, <em>backstage</em></h2>
+  <div class="passes">{EXPERIENCE.map((e, i) => { const photo = e.photo?.src; return (   // a pass turns once it has a photo
+    <article class="pass" style={`--x: ${Math.round(first + gap * i)}px`}><img class="ribbon" loading="lazy" decoding="async" src={url("/scene/pass.webp")} alt="" />
+      <div class="turning"><div class="card">
+        <div class="front"><img loading="lazy" decoding="async" src={url("/scene/pass.webp")} alt="" />
+          {photo && <svg class="hint" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.900M20 3v5h-5" /></svg>}
+          <div class="text"><h3>{e.role}</h3><strong>{e.group}</strong><p>{e.text}</p></div></div>
+        {photo && <div class="behind"><img loading="lazy" decoding="async" src={url("/scene/pass-back.webp")} alt="" />
+          <figure><img loading="lazy" decoding="async" src={url(photo)} alt="" />{e.photo?.caption && <figcaption>{e.photo.caption}</figcaption>}</figure></div>}
+      </div></div>
+      {photo && <button type="button" class="turn" aria-pressed="false" aria-label={`Photo from ${e.role}, ${e.group}`}></button>}</article>); })}</div>
+</section>

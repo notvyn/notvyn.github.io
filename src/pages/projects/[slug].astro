@@ -1,0 +1,35 @@
+---
+import Base from "../../layouts/Base.astro";
+import Logo from "../../components/Logo.astro";
+import Header from "../../components/Header.astro";
+import Media from "../../components/Media.astro";
+import Sound from "../../components/Sound.astro";
+import { PROFILE, PROJECTS } from "../../content";
+import { checkContent } from "../../lib/check";
+import { pageOf, url } from "../../lib/site";
+import "../../styles/project.css";
+
+export const getStaticPaths = () => (checkContent(), PROJECTS).map((project, i) => ({ params: { slug: project.slug }, props: { project, next: PROJECTS[(i + 1) % PROJECTS.length] } }));
+const { project: p, next } = Astro.props, name = `${PROFILE.firstNames} ${PROFILE.lastName}`;
+const known = [["Status", p.status], ["My role", p.role], ["Team", p.team], ["Built with", p.tools.join(", ")]].filter(([, value]) => value);
+const facts = known.length ? known : ["My role", "Team", "Built with"].map((k) => [k, ""]);
+const pictured = p.parts.filter((x) => x.image), worded = p.parts.filter((x) => !x.image);
+/* dark lettering on pale record colours */
+const [r, g, b] = [1, 3, 5].map((n) => parseInt(next.color.slice(n, n + 2), 16)), pale = r * .3 + g * .59 + b * .11 > 140;
+---
+<Base title={`${p.name}, a project by ${name}`} description={p.summary || `${p.name}, a project by ${name}. The write-up is coming soon.`} image={`/share/${p.slug}.jpg`}>
+  <Header />
+  <main>
+    <header class="head"><a href={url(`/#projects/${p.slug}`)}>Back to the shelf</a><Sound /><a class="logo" href={url("/")} aria-label={`${name}, home`}><Logo /></a></header>
+    <div class="intro"><div class="record"><span class="vinyl"><img src={url("/scene/vinyl.webp")} alt="" /><img class="vinyl-label" src={url(p.cover)} alt="" /></span><img class="cover" src={url(p.cover)} alt={`${p.name} record cover`} /></div>
+      <div><h1>{p.name}</h1><p>{p.summary || <span class="pending">The write-up for this project is coming soon.</span>}</p><div class="links">{p.links.map(([text, address]) => <a class="btn" href={address}>{text}</a>)}</div></div></div>
+    <dl class="facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v || <span class="pending">Coming soon</span>}</dd></div>)}</dl>
+    {p.shots.length ? <Media {...p.shots[0]} class="shot main-shot" controls /> : <div class="shot main-shot soon"><img src={url(p.cover)} alt="" /><span>{p.status || "Screenshots coming soon"}</span></div>}
+    <div class="two"><div><h2>The problem</h2><p>{p.problem || <span class="pending">Coming soon</span>}</p></div>{(p.did || !p.problem) && <div><h2>{p.status ? "What I’m building" : "What I did"}</h2><p>{p.did || <span class="pending">Coming soon</span>}</p></div>}</div>
+    {pictured.map((x) => <section class="part"><Media src={x.image!} alt={x.alt ?? ""} class="shot" controls lazy /><div><h2>{x.title}</h2><p>{x.text}</p></div></section>)}
+    {worded.length > 0 && <div class="words">{worded.map((x) => <div><h2>{x.title}</h2><p>{x.text}</p></div>)}</div>}
+    {p.credits && <div class="team"><h2>The team</h2><p>{p.credits}</p></div>}
+    <div class:list={["next", { light: pale }]} style={`--c: ${next.color}`}><img src={url(next.cover)} alt="" /><div><p>Next record</p><h2>{next.name}</h2></div><a class="btn" href={pageOf(next)}>Play it</a></div>
+  </main>
+  <script>import "../../scripts/everywhere"; import "../../scripts/record";</script>
+</Base>

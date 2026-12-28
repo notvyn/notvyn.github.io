@@ -1,0 +1,23 @@
+---
+import Logo from "./Logo.astro";
+import { PROFILE } from "../content";
+import { url } from "../lib/site";
+---
+<section class="scene contact" id="contact"><div class="hall-view cover"><img loading="lazy" decoding="async" src={url("/scene/hall.webp")} alt="" /></div><h2 class="heading">Get in touch</h2>
+  <div class="rest rest-back" aria-hidden="true"><svg viewBox="0 0 1240 560"><defs>
+    <linearGradient id="lacquer" x2="1" y2="1"><stop stop-color="#3a2417" /><stop offset=".22" stop-color="#150b06" /><stop offset=".52" stop-color="#0a0503" /><stop offset=".7" stop-color="#23140c" /><stop offset="1" stop-color="#080402" /></linearGradient>
+    <linearGradient id="brass-line"><stop stop-color="#7c5320" /><stop offset=".3" stop-color="#ffe2a6" /><stop offset=".5" stop-color="#d9a052" /><stop offset=".72" stop-color="#fff0c8" /><stop offset="1" stop-color="#7c5320" /></linearGradient></defs>
+    <path d="M14 560V64Q14 40 40 38Q330 20 620 4Q910 20 1200 38Q1226 40 1226 64V560Z" fill="url(#lacquer)" stroke="#5a3a22" stroke-width="1.500" /><path d="M36 560V74Q36 60 52 58Q340 42 620 26Q900 42 1188 58Q1204 60 1204 74V560" fill="none" stroke="#d9a052" stroke-opacity=".7" stroke-width="1.500" /></svg></div>
+  <div class="envelope back" aria-hidden="true"><svg viewBox="0 0 1060 360"><path class="lining" d="M4 0H1056V360H4Z" /><path class="shade" d="M4 0H1056V70H4Z" /></svg></div>
+  <div class="envelope flap" aria-hidden="true"><svg class="outside" viewBox="0 0 1060 215"><path d="M2 1H1058L560 205Q530 217 500 205Z" /><path class="gilt" d="M26 10H1034L556 196Q530 206 504 196Z" /></svg><svg class="inside" viewBox="0 0 1060 215"><path d="M2 1H1058L560 205Q530 217 500 205Z" /></svg><span class="seal"><Logo /></span></div>
+  <div class="ticket"><div class="ticket-main"><div class="top">{PROFILE.firstNames} {PROFILE.lastName} / {PROFILE.location}</div><h3>Let’s work together.</h3><div class="staves"></div>
+      <div class="foot">{PROFILE.email && <a href={"mailto:" + PROFILE.email} target="_blank" rel="noopener">{PROFILE.email}</a>}<a href={PROFILE.github} target="_blank" rel="noopener">{PROFILE.github.replace("https://", "")}</a></div></div>
+    <a class="stub" href={PROFILE.email ? "mailto:" + PROFILE.email : PROFILE.github} data-request aria-haspopup="dialog">Send a request</a></div>
+  <div class="envelope front" aria-hidden="true"><svg viewBox="0 0 1060 360"><defs>
+    <linearGradient id="env-side" x2="1" y2=".25"><stop stop-color="#8d1c29" /><stop offset=".5" stop-color="#5f0e17" /><stop offset="1" stop-color="#861a27" /></linearGradient>
+    <linearGradient id="env-base" x2="0" y2="1"><stop stop-color="#a02634" /><stop offset=".35" stop-color="#7d1521" /><stop offset="1" stop-color="#4a0911" /></linearGradient>
+    <linearGradient id="env-flap" x2="0" y2="1"><stop stop-color="#6d111c" /><stop offset=".7" stop-color="#941f2d" /><stop offset="1" stop-color="#b0303f" /></linearGradient>
+    <linearGradient id="env-gold" x2=".6" y2="1"><stop stop-color="#f0cd93" /><stop offset=".55" stop-color="#cf9f5e" /><stop offset="1" stop-color="#e6bd80" /></linearGradient></defs><path d="M2 0L500 188Q530 199 560 188L1058 0V360H2Z" /><path class="fold" d="M2 0L500 188Q530 199 560 188L1058 0" /><path class="base" d="M2 360L478 172Q530 152 582 172L1058 360Z" /></svg></div>
+  <div class="hall-front cover" aria-hidden="true"><img loading="lazy" decoding="async" src={url("/scene/hall.webp")} alt="" /></div>
+  <p class="credit">Music: Satie, Gymnopédie No. 1. Piano: <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener">Salamander Grand Piano</a> by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, reverb added.</p>
+</section>

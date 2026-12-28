@@ -1,0 +1,13 @@
+---
+import Base from "../layouts/Base.astro";
+import Logo from "../components/Logo.astro";
+import Header from "../components/Header.astro";
+import { url } from "../lib/site";
+import "../styles/project.css";
+---
+<Base title="Page not found, John Calvin Samson" description="This page doesn’t exist.">
+  <Header />
+  <main><header class="head"><a href={url("/#projects")}>Back to the shelf</a><a class="logo" href={url("/")} aria-label="John Calvin Samson, home"><Logo /></a></header>
+    <section class="intro" style="display: block"><h1>No record here</h1><p>This address doesn’t match a page. Go back to the shelf to pick a project.</p></section></main>
+  <script>import "../scripts/everywhere";</script>
+</Base>

@@ -1,0 +1,46 @@
+/* The scroll scenes on phones and portrait tablets (scripts/ride.ts). Elsewhere the .pin boxes are as good as not there. */
+.pin, .pin-in { display: contents; }
+
+html.ride {
+  .pin { display: block; overflow-anchor: none; } .pin::after { content: ""; display: block; height: var(--ride, 0px); }
+  .pin-in { display: block; position: sticky; top: var(--top, 64px); }
+
+  /* the flight: the picture holds still under the bar while the page moves on, then the words rise over it */
+  --desk: min(134vw, 100svh - 64px);   /* how tall the desk is once the camera has settled */
+  .hero { display: block; height: calc((100svh - 64px) * 3.05); }
+  .hero-view { position: sticky; top: 64px; height: calc(100lvh - 64px); overflow: clip; }
+  .hero-view .hall, .hero-view .crowd { transform-origin: 0 0; will-change: transform; } .hero-view .crowd { transform-origin: 50% 100%; }
+  .title { position: sticky; top: 64px; height: calc(100svh - 64px); margin-top: calc(64px - 100lvh); pointer-events: none; } .cue { pointer-events: auto; } .hero-text { will-change: transform, opacity; }
+  .flight { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 7 / 9; transform: translateX(-50%); transform-origin: 50% 0; opacity: 0; }
+  .fade { position: absolute; inset: 0 0 -60%; opacity: 0; background: linear-gradient(#0b060400 calc(var(--desk) - 260px), var(--night) calc(var(--desk) - 70px)); }
+  .about { z-index: 1; margin-top: calc(var(--desk) - 100svh - 12px); padding-top: 0; scroll-margin-top: calc(var(--desk) - 76px); overflow: visible; }
+  .about .desk { display: none; }
+
+  .passes { scroll-snap-type: none; }
+  .experience, .awards { min-height: calc(100svh - 64px); }
+  .awards { display: flex; flex-direction: column; justify-content: center; }
+
+  .pin-in > .flying:has(> div) { left: 0; top: 0; visibility: hidden; } .flying > div { position: absolute; inset: 0; }
+  .player { background: linear-gradient(#0b06048c, var(--night) 70vw), url("/scene/wall.webp") 12% 0 / auto 640px; }   /* the wall goes on behind the turntable until the lid opens */
+  /* one album is picked and stands on the left, the others keep their places in the row (records.ts) */
+  .projects { z-index: 1; overflow: visible; overflow-x: clip; }
+  .rack { position: relative; display: block; height: calc(clamp(118px, 34vw, 170px) + 44px); padding: 0; overflow: visible; perspective: 900px; perspective-origin: 50% -10%; touch-action: pan-y; }
+  .lp { position: absolute; left: 0; top: 24px; filter: none; transition: none; transform-style: preserve-3d; transform-origin: 0 100%; will-change: transform; } .lp.now { translate: none; outline: none; }
+  .lp .sleeve, .lp .spine { display: block; position: absolute; } .lp .sleeve { inset: 0; box-shadow: inset 0 0 0 1px #fff3; }
+  .lp .sleeve::after { content: ""; position: absolute; inset: 0; background: linear-gradient(112deg, #fff3 0, #fff0 24%, #fff0 60%, #ffffff1c 72%, #fff0 84%), linear-gradient(90deg, #0006, #0000 4%); transition: background-color .35s; } .lp:not(.now) .sleeve::after { background-color: #0000003d; }
+  .lp .spine { left: 0; top: 0; width: 7px; height: 100%; transform-origin: 0 0; transform: rotateY(90deg); background: linear-gradient(90deg, #fff6, #fff0 30%, #0004), linear-gradient(#0000 6px, #d9a052 6px 7px, #0000 7px calc(100% - 7px), #d9a052 calc(100% - 7px) calc(100% - 6px), #0000 0), var(--c); }
+  .pick-text { display: block; position: absolute; left: 0; right: 0; padding-top: 14px; text-align: center; } .pick-text h3 { font-size: clamp(38px, 11.4vw, 64px); line-height: 1; } .pick-text p { margin: 6px 0 14px; font-size: 17px; line-height: 1.4; min-height: 1.4em; } .pick-text .btn { min-height: 46px; }
+  .shelf-layer { position: relative; } .shelf-head .filters { margin-right: 104px; -webkit-mask-image: linear-gradient(90deg, #0000, #000 20px calc(100% - 34px), #0000); mask-image: linear-gradient(90deg, #0000, #000 20px calc(100% - 34px), #0000); }
+  .tally { display: flex; justify-content: flex-end; align-items: center; gap: 12px; position: absolute; right: 0; font-size: 15px; white-space: nowrap; } .tally a { display: grid; align-items: center; min-height: 44px; text-underline-offset: 5px; }
+  /* while the records go by, each one has its name and a way in right under the turntable */
+  .player { padding-top: 6px; } .play-text { padding-top: 8px; grid-template-columns: 1fr auto; column-gap: 16px; } .play-text > * { grid-column: 1 / -1; } .play-text h2, .play-text h2.long { grid-column: 1; font-size: clamp(38px, 11.4vw, 64px); }
+  .play-text .btn { grid-area: 1 / 2; order: 0; align-self: center; margin: 0; padding: 0 20px; min-height: 46px; font-size: 0; } .play-text .btn::after { content: attr(data-short); font-size: 17px; }
+  .play-text .line { min-height: 3.1em; } .thumbs { min-height: 54px; }
+  .lid { will-change: transform; }
+
+  /* the envelope, as wide as the screen allows, comes up from the bottom edge */
+  .contact .ticket { z-index: 2; transition: none; }
+  .envelope { display: block; position: absolute; left: 50%; top: auto; bottom: -14px; width: min(100% - 12px, 500px); height: 250px; translate: -50% 0; visibility: hidden; pointer-events: none; }
+  .envelope.flap { z-index: 4; bottom: auto; top: calc(100% - 236px); height: 150px; transform-origin: 50% 0; transform-style: preserve-3d; }
+  .seal { top: 84px; width: 84px; height: 84px; margin-left: -42px; } .seal .mark { height: 32px; }
+}

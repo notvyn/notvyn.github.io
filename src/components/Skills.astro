@@ -1,0 +1,14 @@
+---
+import Logo from "./Logo.astro";
+import { PROJECTS, SKILLS } from "../content";
+import { url } from "../lib/site";
+const n = SKILLS.length, step = n > 1 ? Math.min(90, 450 / (n - 1)) : 0;
+const used = PROJECTS.filter((p) => SKILLS.some((g) => g.items.some(([, ...by]) => by.includes(p.slug))));
+---
+<section class="scene skills" id="skills">
+  <div class="wide glow"></div><canvas aria-hidden="true"></canvas>
+  <h2 class="heading">Skills <em>in practice</em></h2>
+  <ul class="strings">{SKILLS.map((g, i) => (
+    <li class="string" style={`--y: ${Math.round(242 + step * i)}`}><button type="button" class="group" title="Strike this string">{g.group}</button><span class="tools">{g.items.map(([name, ...by]) => <span class="tool" data-by={by.join(" ")}>{name}</span>)}</span></li>))}</ul>
+  <div class="filters" role="group" aria-label="Show the skills used in"><button type="button" data-by="" aria-pressed="true"><i class="sleeve"><Logo /></i>All</button>{used.map((p) => <button type="button" data-by={p.slug} aria-pressed="false"><i class="sleeve"><img loading="lazy" decoding="async" src={url(p.cover)} alt="" /></i>{p.name}</button>)}</div>
+</section>

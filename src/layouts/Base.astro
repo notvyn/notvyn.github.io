@@ -1,0 +1,41 @@
+---
+import { PROFILE } from "../content";
+import { LOGOS } from "../lib/logos";
+import { url } from "../lib/site";
+import "../styles/base.css";
+interface Props { title: string; description: string; image?: string; opening?: boolean }
+const { title, description, image = "/share.jpg", opening = false } = Astro.props;
+const here = new URL(Astro.url.pathname, Astro.site), picture = new URL(url(image), Astro.site);
+const { art } = LOGOS[PROFILE.logo];
+const icon = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -152 352 352"><rect x="-36" y="-152" width="352" height="352" rx="70" fill="#170b06"/><g fill="#fff1d8">${art.replaceAll("var(--accent,#ffac62)", "#ffac62")}</g></svg>`);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={here} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={here} />
+    <meta property="og:image" content={picture} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b0604" />
+    <link rel="icon" href={icon} type="image/svg+xml" />
+    <link rel="preload" href={url("/fonts/cormorant.woff2")} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={url("/fonts/cormorant-italic.woff2")} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={url("/fonts/mulish.woff2")} as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+    {opening && <script is:inline>
+      // Decided before anything is painted: once per visit, never on a direct link, never for people who ask for less motion
+      (() => { const again = location.search.includes("opening"); try { if (!again && (sessionStorage.opening || location.hash)) return; } catch {} if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; document.documentElement.classList.add("opening-on"); setTimeout(() => document.documentElement.classList.remove("opening-on"), 9000); })();
+    </script>}
+  </head>
+  <body>
+    <slot />
+    {PROFILE.cursor && <div class="cursor" id="cursor" aria-hidden="true"><i></i><img src={url("/scene/cursor.webp")} alt="" width="48" height="48" /><b></b><span></span></div>}
+  </body>
+</html>

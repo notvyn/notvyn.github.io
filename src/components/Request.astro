@@ -1,0 +1,28 @@
+---
+/* The form behind the ticket's red stub: a letter with blanks to fill in. Where it sends to is PROFILE.formLink in content.ts.
+   Lines with data-for only show for that choice. */
+import Field from "./Field.astro";
+import Logo from "./Logo.astro";
+import { PROFILE } from "../content";
+const direct = !!PROFILE.formLink;
+---
+<dialog class="request" id="request" aria-labelledby="request-title">
+  <div class="letter">
+    <button type="button" class="request-close" data-close aria-label="Close the letter"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3L17 17M17 3L3 17" /></svg></button>
+    <div class="letterhead"><Logo /></div>
+    <form action={PROFILE.formLink} data-email={PROFILE.email} data-direct={direct ? "" : undefined} novalidate>
+      <h2 id="request-title">Dear {PROFILE.firstNames},</h2>
+      <p>I’m <Field name="name" label="Your name" hint="your name" autocomplete="name" maxlength={100} required /> and I’d like</p>
+      <fieldset class="choice"><legend>What do you need?</legend>
+        <label><input type="radio" name="request" value="Build a project" checked /><span>you to build a project</span></label>
+        <label><input type="radio" name="request" value="Hire me" /><span>to hire you</span></label></fieldset>
+      <p data-for="Hire me" hidden>The job is <Field name="company_and_role" label="Company and role, optional" hint="company and role, if you like" autocomplete="organization" maxlength={200} /></p>
+      <div class="field idea"><label for="request-message">Here’s the idea:</label><textarea id="request-message" name="message" rows="2" maxlength="3000" aria-describedby="request-message-help" required></textarea><small id="request-message-help"></small></div>
+      <p data-for="Build a project">My budget or deadline is <Field name="budget_or_deadline" label="Budget or deadline, optional" hint="if you have one" maxlength={200} /></p>
+      <p>Write back to me at <Field name="email" label="Your email" hint="your email" type="email" autocomplete="email" maxlength={200} required /></p>
+      <input class="trap" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <div class="sign"><p class="request-note" role="status"></p><button class="seal-button" type="submit"><span class="send-text">{direct ? "Seal and send" : "Seal and open my email app"}</span><span class="wax"><Logo /></span></button></div>
+    </form>
+    <div class="request-done" hidden tabindex="-1"><h2></h2><p></p><div class="send"><button type="button" class="btn" data-copy hidden>Copy the message</button><button type="button" class="request-back" data-back hidden>Edit the letter</button><button type="button" class="btn" data-close hidden>Back to the show</button></div></div>
+  </div>
+</dialog>

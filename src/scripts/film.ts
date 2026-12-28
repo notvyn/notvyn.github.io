@@ -1,0 +1,166 @@
+import { PROJECTS } from "../content";
+import { FILM, url } from "../lib/site";
+import { $, $$, calm, root as html } from "./dom";
+import { covers, current, place, run } from "./records";
+import { ride, rideRail, rideTo, ridePicked, stop } from "./ride";
+import { play } from "./sound";
+import { Strings } from "./strings";
+
+/* The one-take scroll. The page is one tall film; scrolling moves the camera.
+   Time runs from 0 to END; STOP says where each section comes to rest. */
+declare global { interface Window { jumpTo(t: number): void } }
+
+{
+  const film = $("#film");
+  const END = FILM.end, SHELF = FILM.shelf, STEP = FILM.step, WALL = FILM.wall, LIGHTS = FILM.lights, STOP = { home: 0, about: 3.35, experience: 5.3, skills: 7.3, projects: SHELF, player: 12.1, awards: WALL, contact: 18.4 };
+  type Place = keyof typeof STOP;
+  const view = Object.fromEntries(Object.keys(STOP).map((id) => [id, $("#" + id)])) as Record<Place, HTMLElement>;
+  const el = { hero: $(".hero-view"), crowd: $(".crowd"), title: $(".title"), desk: $(".desk"), still: $(".desk img"), veil: $(".veil"), say: $(".say"), rail: $(".rail"), expTitle: $(".experience .heading"), skillTitle: $(".skills .heading"), skillFilters: $(".skills .filters"), glow: $(".glow"), walk: $(".walk"), wall: $(".projects .wallpaper"), shelf: $(".shelf-layer"), rack: $(".rack"), pick: $(".pick-text"), fly: $(".fly"), flyLabel: $(".fly-label"), dusk: $(".dusk"), deck: $(".deck-layer"), lid: $(".lid"), label: $(".label"), playText: $(".play-text"), change: $(".change"), hall: $(".hall-view"), touch: $(".contact .heading"), ticket: $(".ticket"), stub: $(".stub"), hallFront: $(".hall-front"), restBack: $(".rest-back"), envBack: $(".envelope.back"), envFront: $(".envelope.front"), flap: $(".envelope.flap"), credit: $(".credit") };
+  const passes = $$(".pass"), frames = $$(".certificate"), rows = $$(".string"), pen = $<HTMLCanvasElement>(".desk canvas").getContext("2d")!;
+  let mode = "", unit = 1, pos = 0, extra = 0, cover = 1, wide = 1, low = 0, now = 0, want = 0, before = 0, frame = -1, reel: HTMLImageElement[] | null = null, clock = 0, shownHere = "";
+
+  let awake = 0, falling = false, fallen = 0;   // the disc on its way down: 0 in the sleeve, 1 on the platter
+  type E = HTMLElement;
+  const clamp = (x: number) => Math.min(1, Math.max(0, x)), part = (a: number, b: number) => clamp((now - a) / (b - a)), ease = (x: number) => x * x * (3 - 2 * x), glide = (x: number) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, mix = (a: number, b: number, k: number) => a + (b - a) * k;
+  const show = (e: E, o: number) => { e.style.opacity = String(o); e.style.visibility = o < .004 ? "hidden" : ""; };
+  const zoom = (e: E, k: number) => { e.style.transform = `translate(${720 - 720 * cover * k}px,${450 - 450 * cover * k}px) scale(${cover * k})`; };
+
+  /* the flight's 32 pictures: every fourth first, so a quick scroll already has something to show, then the ones between */
+  async function fetchFlight(all: HTMLImageElement[]) {
+    const order = [0, 2, 1, 3].flatMap((from) => all.map((_, i) => i).filter((i) => i % 4 === from));
+    for (let n = 0; n < order.length; n += 4) await Promise.all(order.slice(n, n + 4).map((i) => { all[i].src = url(`/flight/${String(i).padStart(2, "0")}.webp`); return all[i].decode().then(() => { got[i] = true; wake(); }, () => { /* the ones around it stand in */ }); }));
+  }
+  const got: boolean[] = [], nearest = (f: number) => { for (let d = 0; d < 32; d++) { if (got[f - d]) return f - d; if (got[f + d]) return f + d; } return -1; };
+
+  /* phones and portrait tablets get the stacked page, with its own scroll scenes (ride.ts); reduced motion gets the stage without the film */
+  function layout() {
+    const w = html.clientWidth, h = innerHeight, next = w < 900 || w / h < 1.15 ? "stack" : calm.matches ? "still" : "film";
+    if (next !== mode) {
+      mode = next; html.classList.toggle("staged", next !== "stack"); html.classList.toggle("film-on", next === "film"); html.classList.toggle("still-on", next === "still");
+      [...Object.values(view), ...Object.values(el), ...passes, ...frames, ...rows].forEach((e) => { for (const p of ["transform", "opacity", "visibility", "filter", "pointer-events", "--lit"]) e.style.removeProperty(p); });
+      Strings.pose(0, rows.map(() => 1)); place(current);
+      if (next === "film" && !reel) { const load = () => { reel = Array.from({ length: 32 }, () => { const m = new Image(); m.decoding = "async"; return m; }); void fetchFlight(reel); }; document.readyState === "complete" ? load() : addEventListener("load", load, { once: true }); }
+      frame = -1;
+    }
+    if (mode === "film") { const s = Math.min(w / 1440, h / 900); cover = Math.max(1, w / s / 1440, h / s / 900); wide = Math.max(1, w / s / 2160, h / s / 900); low = Math.round((h / s - 900) / 2); html.style.setProperty("--low", low + "px"); html.style.setProperty("--s", String(s)); html.style.setProperty("--bar", String(Math.max(.75, Math.min(1.15, s)))); unit = h * .82; extra = steps() * STEP; html.style.setProperty("--film", (END + extra + LIGHTS) * unit + h + "px"); }
+    if (mode === "still") { html.style.setProperty("--s", String(w / 1440)); html.style.setProperty("--bar", String(Math.max(.75, Math.min(1.15, w / 1440)))); }
+    if (mode !== "stack") rows.forEach((r) => { const t = $(".tools", r); t.style.zoom = ""; if (t.scrollWidth > 1010) t.style.zoom = String(1010 / t.scrollWidth); }); else rows.forEach((r) => { $(".tools", r).style.zoom = ""; });
+    if (!document.activeElement?.matches("input, textarea")) ride(mode === "stack" && !calm.matches && w / h < .9 && h >= 440); Strings.measure(); wake();   // a keyboard sliding up is not a new screen
+  }
+
+  /* the film stands still at the shelf for as long as it takes to scroll through the records, and at the awards while they light up:
+     pos is where the scroll is, now is the moment of the film that belongs to it */
+  const moment = (at: number) => { if (at <= SHELF) return at; const t = Math.max(SHELF, at - extra); return t <= WALL ? t : Math.max(WALL, t - LIGHTS); }, scrollOf = (t: number) => t + (t > SHELF ? extra : 0) + (t > WALL ? LIGHTS : 0);
+  const go = (at: number, smooth = false) => { if (!smooth) { pos = want = at; now = before = moment(at); fallen = now > 10.43 ? 1 : 0; wake(); } scrollTo({ top: film.offsetTop + at * unit, behavior: smooth ? "smooth" : "instant" }); };
+  const steps = () => $$(".lp:not([hidden])").length - 1;   // the last album is the visitor's own
+  function browse() {
+    covers.playing = now > 10.38; run();
+  }
+  covers.rail = () => { if (mode === "stack") return rideRail(); const n = steps(); return mode === "film" && n ? { top: film.offsetTop + SHELF * unit, each: STEP * unit, n } : null; };
+  covers.picked = (i, sorted) => {
+    if (mode === "stack") return ridePicked(i, sorted); if (mode !== "film" || !sorted) return false;
+    const was = extra, at = pos; layout(); go(at < SHELF - .3 ? at : at < SHELF + was ? SHELF + covers.place(i) * STEP : at - was + extra); covers.sync(); place(i); browse(); return true;
+  };
+
+  const swings = [...passes, ...frames].map((e, i) => { const p = i < passes.length; return { e, p, n: p ? i : i - passes.length, a: 0, v: 0, k: p ? 46 + i * 7 : 90 + (i % 3) * 14, g: p ? 1 : .22 }; });
+  swings.forEach((o) => o.e.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse" || mode !== "film") return; o.v += (e.movementX < 0 ? 1 : -1) * (o.p ? 46 : 16); wake(); if (o.p) play("pass", .45, 250); }));   // brushing past sets them swinging
+  const SMALL = { x: 319, y: 700, w: 300, h: 130, scale: 1.56 }, BIG = { x: 350, y: 691 };   // the platter on the shelf scene and close up
+  const K = 1600 / 560, C = [720, 632];   // the stage picture was taken from the spot where the flight starts, so zooming to this point joins the two
+
+  function draw(dt: number) {
+    const speed = now - before, past = (t: number) => before < t && now >= t;
+    if (Math.abs(speed) < .4) { if (past(4.35)) play("pass", .7, 900); if (past(16.2)) play("record", .8, 900); if (past(16.95)) play("press", .8, 900); if (past(18)) play("tear", .9, 900); }
+    before = now;
+    /* 1. from the audience to the piano */
+    const z = ease(part(.12, 1.7)), k = Math.pow(K, z), e = (k - 1) / (K - 1), m = mix(wide, cover, e), t = part(.05, .75);
+    el.hero.style.transform = `translate(${720 + (mix(C[0], 720, e) - 720 - C[0] * k) * m}px,${450 + (mix(C[1], 450, e) - 450 - C[1] * k) * m}px) scale(${k * m})`; el.crowd.style.transform = `translateY(${60 * e}px) scale(${1 + .8 * e})`;   // the front rows are closer, so they pass faster
+    el.title.style.transform = `translateY(${-170 * ease(t)}px) scale(${1 + .25 * t})`; show(el.title, 1 - ease(clamp(t * 1.25))); show(view.home, 1 - part(1.72, 1.8));
+    /* 2. the flight over the piano, then the desk */
+    const f = nearest(Math.round(ease(part(1.76, 3)) * 31)); if (reel && f >= 0 && f !== frame) { pen.drawImage(reel[f], 0, 0, 1280, 720); frame = f; }
+    show(el.still, reel && frame >= 0 ? part(2.96, 3.1) : 1); show(el.veil, part(2.5, 3)); const s = ease(part(2.72, 3.12)); show(el.say, s); el.say.style.transform = `translateX(${(s - 1) * 60}px)`;
+    /* 3. the backstage rail rises from below, the way the page is moving */
+    const up = glide(part(3.7, 4.85)); zoom(el.desk, 1 + .1 * up); view.about.style.transform = `translateY(${-up * 980}px)`; show(view.about, up >= 1 ? 0 : ease(part(1.35, 1.66)));
+    const go = ease(part(5.75, 6.75)); view.experience.style.transform = `translateY(${(1 - up) * 980}px)`; show(view.experience, up > 0 && go < 1 ? 1 : 0);
+    el.rail.style.transform = `scale(${1 + 1.1 * go})`; el.rail.style.opacity = "" + (1 - clamp(go * 1.7)); show(el.expTitle, 1 - clamp(go * 4));
+    /* the passes and the certificate hang and swing with the movement of the camera */
+    const mid = (passes.length - 1) / 2;
+    swings.forEach((o) => {
+      const kick = o.p ? speed * 34 * (go > 0 ? .3 : 1) * (o.n % 2 ? -1 : 1) : speed * 30;
+      for (let n = 0; n < 2; n++) { o.v += (-o.k * o.a - 3.1 * o.v) * dt / 2 + kick * o.g * .8; o.a += o.v * dt / 2; }
+      o.a = Math.max(-16, Math.min(16, o.a)); if (!speed && Math.abs(o.a) < .02 && Math.abs(o.v) < .1) o.a = o.v = 0;
+      if (!o.p) { o.e.style.transform = `rotate(${o.a.toFixed(2)}deg)`; return; }
+      const g = Math.pow(go, 1.5), side = o.n - mid, centre = Math.abs(side) < .5;
+      o.e.style.transform = `translate(${(centre ? 60 : Math.sign(side) * 980) * g}px,${(centre ? -1150 : -120) * g}px) scale(${1 + 1.5 * g}) rotate(${o.a.toFixed(2)}deg)`; o.e.style.opacity = "" + (1 - clamp((go - (centre ? .34 : .5)) * 4));
+    });
+    /* 4. the strings: drawn out as you arrive, gathered into the edge of the shelf as you leave */
+    const out = ease(part(8.15, 9.2)), words = ease(part(6.05, 6.85)) * (1 - clamp(out * 2.6));
+    show(view.skills, go > .25 && now < 9.3 ? clamp((go - .25) * 3) * (1 - part(9.08, 9.3)) : 0); el.glow.style.opacity = "" + (1 - out); el.skillTitle.style.opacity = el.skillFilters.style.opacity = "" + words;
+    rows.forEach((r, i) => { const q = ease(part(6.3 + i * .07, 6.75 + i * .07)); r.style.opacity = "" + q * (1 - clamp(out * 2.6)); r.style.transform = `translateX(${(1 - q) * 120}px)`; });
+    Strings.pose(out, rows.map((_, i) => .02 + .98 * ease(part(6 + i * .06, 6.6 + i * .06))));
+    if (go > .3 && out < .4 && Math.abs(speed) > .012) rows.forEach((_, i) => Strings.strike(i, Math.min(9, Math.abs(speed) * 160), false));
+    /* 5. the shelf */
+    const arrive = ease(part(8.6, 9.25)), p = part(10.4, 11.75), pan = glide(part(13, 14.2)), dive = ease(part(15.1, 16.2)), back = ease(part(13, 13.9));
+    el.walk.style.transform = `scale(${mix(1.1, 1, arrive) + 2.6 * dive})`; show(el.walk, arrive * (1 - clamp((dive - .42) * 2.4)));
+    el.rack.classList.toggle("tucked", now < 9.35); el.rack.style.transform = `translateX(${(1 - ease(part(8.7, 9.3))) * 260}px)`;
+    view.projects.style.transform = view.player.style.transform = `translateX(${-1440 * pan}px)`; view.awards.style.transform = `translateX(${1440 * (1 - pan)}px)`; view.awards.style.visibility = pan > 0 ? "" : "hidden";
+    /* the light over the certificate comes up, and stays on until the ticket */
+    frames[0].style.setProperty("--lit", ease(clamp((pos - extra - WALL) / LIGHTS / .6)).toFixed(3));
+    /* 6. the disc drops onto the turntable, the camera moves in, the lid opens on the project */
+    const push = ease(clamp((p - .34) / .44)), swap = ease(clamp((p - .5) / .2)), grow = mix(1, SMALL.scale, push), cx = mix(SMALL.x, BIG.x, push), cy = mix(SMALL.y, BIG.y, push);
+    el.wall.style.transformOrigin = `${BIG.x + 280}px ${BIG.y}px`; el.wall.style.transform = `scale(${1 + .25 * push * (1 - back)})`; el.wall.style.filter = push > 0 && back < 1 ? `brightness(${1 - .58 * push * (1 - back)})` : "";
+    el.shelf.style.transform = `translate(${cx - SMALL.x * grow}px,${cy - SMALL.y * grow}px) scale(${grow})`; show(el.shelf, 1 - swap); show(el.pick, (1 - clamp(p * 5)) * ease(part(9.2, 9.6)));
+    /* once it leaves the sleeve it falls by itself, so it never hangs in the air when scrolling pauses */
+    const down = p > .02; falling = fallen !== (down ? 1 : 0); const landed = fallen; fallen = Math.max(clamp(fallen + (down ? dt : -dt) / .62), clamp((p - .3) / .15)); if (landed < .9 && fallen >= .9 && down) play("needle", 1, 900);
+    const fall = fallen, drop = ease(clamp(fall * 1.15)), gravity = fall < .82 ? (fall / .82) ** 2 : 1 - .045 * Math.sin(Math.PI * (fall - .82) / .18), flying = fallen > 0 && swap < 1; el.rack.classList.toggle("lifted", fallen > 0); el.fly.style.visibility = flying ? "visible" : "hidden"; el.fly.style.opacity = "" + (1 - swap);
+    if (flying) { const x = mix(453, SMALL.x, drop), y = mix(334, SMALL.y, gravity); el.fly.style.transform = `translate(${cx + (x - SMALL.x) * grow}px,${cy + (y - SMALL.y) * grow}px) scale(${mix(.92, SMALL.w / 300, drop) * grow},${mix(1, SMALL.h / 300, drop) * grow}) rotate(${60 + 80 * drop}deg)`; el.flyLabel.style.opacity = "1"; }
+    const shrink = grow / SMALL.scale; el.deck.style.transform = `translate(${cx - BIG.x * shrink}px,${cy - BIG.y * shrink}px) scale(${shrink})`; show(view.player, pan < 1 ? swap : 0); el.dusk.style.opacity = "" + swap * (1 - pan);
+    const open = ease(clamp((p - .6) / .34)); el.lid.style.transform = open < 1 ? `perspective(2400px) rotateX(${(open - 1) * 88}deg)` : ""; show(el.lid, clamp(open * 6));
+    const talk = ease(clamp((p - .8) / .2)); show(el.playText, talk); show(el.change, talk); el.playText.style.transform = el.change.style.transform = `translateX(${(1 - talk) * 50}px)`;
+    /* 7. through the wall into the hall, where the ticket is handed over: a sealed envelope slides up from behind the piano,
+       opens, and slides back down, leaving the ticket on the music desk. Then the stub tears off. */
+    const h = ease(clamp((dive - .3) / .7)), rise = ease(part(16.05, 16.75)), unseal = ease(part(16.8, 17.25)), leave = ease(part(17.25, 17.85)), tear = ease(part(17.95, 18.35));
+    const EDGE = 787, LEDGE = 745, fill = Math.max(cover, (900 - LEDGE) / (900 - EDGE), (LEDGE + 2 * low) / EDGE) * mix(1.22, 1, h);   // the piano's edge: where it is in the picture, and where it stands on the stage
+    show(view.contact, dive > 0 ? 1 : 0); view.contact.style.transform = low ? `translateY(${low}px)` : ""; show(el.hall, h); el.hallFront.style.opacity = "" + h;
+    el.hall.style.transformOrigin = el.hallFront.style.transformOrigin = `720px ${EDGE}px`; el.hall.style.transform = el.hallFront.style.transform = `translateY(${LEDGE - EDGE}px) scale(${fill})`;
+    el.restBack.style.opacity = "" + h; el.restBack.style.transformOrigin = `670px ${LEDGE - 296}px`; el.restBack.style.transform = `scale(${mix(1.22, 1, h)})`;
+    const sunk = 580 * (1 - rise) + 400 * leave, there = rise > 0 && leave < 1, open_ = unseal * 180;
+    for (const e of [el.envBack, el.envFront, el.flap]) e.style.visibility = there ? "visible" : "hidden";
+    el.envBack.style.transform = el.envFront.style.transform = `translateY(${sunk}px)`;
+    el.flap.style.transform = `translateY(${sunk}px) perspective(1500px) rotateX(${open_}deg)`; el.flap.style.zIndex = open_ > 90 ? "1" : "4";
+    show(el.ticket, rise > 0 ? 1 : 0); el.ticket.style.transform = `translate(${-32 * tear}px,${580 * (1 - rise) + 36 * (1 - leave) - 34 * Math.sin(Math.PI * clamp(leave * 1.02))}px)`;
+    el.stub.style.transform = `translate(${30 * tear}px,0) rotate(${6 * tear}deg)`; show(el.touch, part(17.5, 17.85)); show(el.credit, part(17.9, 18.25));
+    /* only the section in view can be clicked */
+    const on: Record<Place, boolean> = { home: now < .8, about: now > 2.6 && now < 4, experience: now > 4.4 && now < 5.9, skills: now > 6.5 && now < 8.3, projects: now > 9 && now < 10.9, player: now > 11.3 && now < 13.4, awards: now > 13.8 && now < 15.2, contact: now > 17.5 };
+    for (const id of Object.keys(on) as Place[]) view[id].style.pointerEvents = on[id] ? "" : "none";
+    const here = now < 1.6 ? "home" : now < 4.3 ? "about" : now < 6.2 ? "experience" : now < 8.7 ? "skills" : now < 13.6 ? "projects" : now < 15.7 ? "awards" : "contact";
+    if (here !== shownHere) { shownHere = here; $$<HTMLAnchorElement>(".site nav a").forEach((a) => a.toggleAttribute("aria-current", a.hash === "#" + here)); }
+  }
+  /* phones: the ticket waits below until it scrolls into view */
+  new IntersectionObserver((seen) => { if (seen.some((x) => x.isIntersecting)) view.contact.classList.remove("waiting"); else if (mode === "stack" && !html.classList.contains("ride")) view.contact.classList.add("waiting"); }, { threshold: .35 }).observe(view.contact);
+  function loop(t: number) {
+    awake = 0; if (mode !== "film") return;
+    const dt = t - clock > 200 ? .016 : Math.min(.04, (t - clock) / 1000 || .016); clock = t; want = clamp(-film.getBoundingClientRect().top / ((END + extra + LIGHTS) * unit)) * (END + extra + LIGHTS);
+    const from = pos; pos += (want - pos) * (1 - Math.exp(-dt * 7)); if (Math.abs(want - pos) < .0004) pos = want; now = moment(pos); browse(); draw(dt);
+    if (pos !== from || pos !== want || falling || swings.some((o) => o.a || o.v)) wake();
+  }
+  /* the film only runs while something moves; any of these wakes it */
+  function wake() { if (!awake && mode === "film") awake = requestAnimationFrame(loop); }
+  addEventListener("scroll", wake, { passive: true }); document.addEventListener("click", wake); addEventListener("keydown", wake);
+
+  /* links: #skills goes to a section, #projects/siklo also puts that record on show */
+  function travel(hash: string, smooth: boolean) {
+    const [name, slug] = hash.replace("#", "").split("/"); if (!(name in STOP)) return false; const id = name as Place;
+    const n = PROJECTS.findIndex((p) => p.slug === slug); if (n >= 0) place(n);
+    covers.rest(smooth ? 1600 : 400); if (mode === "stack" && rideTo(id, smooth)) return true;
+    if (mode === "film") go(scrollOf(STOP[id]) + (id === "projects" ? covers.place(current) * STEP : 0), smooth);
+    else if (stop(id) !== null) scrollTo({ top: stop(id)!, behavior: smooth ? "smooth" : "instant" });
+    else view[id].scrollIntoView({ behavior: smooth && !calm.matches ? "smooth" : "instant" });
+    return true;
+  }
+  document.addEventListener("click", (e) => { const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#"]'); if (a && travel(a.hash, true)) { e.preventDefault(); history.replaceState(null, "", a.hash); } });
+  addEventListener("hashchange", () => travel(location.hash, false));
+  addEventListener("resize", layout); calm.addEventListener("change", layout); document.fonts.ready.then(layout);
+  layout(); if (location.hash) travel(location.hash, false);
+  wake();
+  window.jumpTo = (t) => go(scrollOf(t));   // handy when testing: jumpTo(11.5)
+}

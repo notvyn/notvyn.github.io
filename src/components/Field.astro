@@ -1,0 +1,6 @@
+---
+/* One blank in the letter. The words after a mistake are in scripts/request.ts. */
+interface Props { name: string; label: string; hint?: string; type?: "email"; required?: boolean; maxlength: number; autocomplete?: "name" | "email" | "organization" }
+const { name, label, hint, ...rest } = Astro.props, help = `request-${name}-help`;
+---
+<span class="field"><input name={name} aria-label={label} aria-describedby={help} placeholder={hint} {...rest} /><small id={help}></small></span>

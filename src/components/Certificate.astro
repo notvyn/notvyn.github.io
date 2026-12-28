@@ -1,0 +1,18 @@
+---
+/* One framed certificate that lists awards. An award with a proof link is a link; the others are plain text.
+   The home page and the awards page both use it. `more` adds a button to the full list. */
+import Logo from "./Logo.astro";
+import { PROFILE } from "../content";
+import { url } from "../lib/site";
+import type { Award } from "../lib/types";
+import "../styles/certificate.css";
+interface Props { awards: Award[]; more?: number }
+const { awards, more } = Astro.props;
+---
+<div class="certificate"><div class="paper">
+  <Logo /><p class="holder">{PROFILE.firstNames} {PROFILE.lastName}</p><i class="staff"></i>
+  <ul>{awards.map((a) => <li>{a.proof
+    ? <a class="award" href={url(a.proof)} target="_blank" rel="noopener"><strong>{a.name}</strong><span>{a.result}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10 10 2M4 2h6v6" /></svg></span><small>Proof, opens in a new tab</small></a>
+    : <div class="award"><strong>{a.name}</strong><span>{a.result}</span></div>}</li>)}</ul>
+  {more && <a class="more" href={url("/awards/")}>View all {more} awards</a>}
+</div></div>

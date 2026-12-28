@@ -1,0 +1,8 @@
+---
+import { PROFILE } from "../content";
+import { LOGOS } from "../lib/logos";
+const { box, art } = LOGOS[PROFILE.logo];
+// masks need ids of their own each time the logo appears
+const id = Math.random().toString(36).slice(2, 7), own = art.replace(/id="(g\w)"/g, `id="$1${id}"`).replace(/#(g\w)\)/g, `#$1${id})`);
+---
+<svg class="mark" viewBox={box} fill="currentColor" aria-hidden="true" set:html={own} />

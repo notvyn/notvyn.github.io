@@ -1,0 +1,47 @@
+---
+import Base from "../layouts/Base.astro";
+import Logo from "../components/Logo.astro";
+import Header from "../components/Header.astro";
+import Sound from "../components/Sound.astro";
+import Opening from "../components/Opening.astro";
+import Hero from "../components/Hero.astro";
+import About from "../components/About.astro";
+import Experience from "../components/Experience.astro";
+import Skills from "../components/Skills.astro";
+import Projects from "../components/Projects.astro";
+import Player from "../components/Player.astro";
+import Awards from "../components/Awards.astro";
+import Contact from "../components/Contact.astro";
+import Request from "../components/Request.astro";
+import { PROFILE, PROJECTS } from "../content";
+import { checkContent } from "../lib/check";
+import { FILM, SECTIONS, url } from "../lib/site";
+import "../styles/home.css";
+import "../styles/phone.css";
+import "../styles/ride.css";
+import "../styles/opening.css";
+import "../styles/request.css";
+checkContent();
+const film = (FILM.end + PROJECTS.length * FILM.step + FILM.lights) * .82 + 1;   // how many screens the scroll is long
+const name = `${PROFILE.firstNames} ${PROFILE.lastName}`;
+---
+<Base title={`${name}, full-stack developer`} description={`${name} builds web apps and games in the Philippines. See his projects, experience and skills.`} opening={PROFILE.opening}>
+  <script is:inline slot="head" define:vars={{ film }}>
+    // Chooses the layout before the first paint, so nothing jumps. scripts/film.ts keeps it up to date with the same rules.
+    (() => { const w = innerWidth, h = innerHeight, c = document.documentElement; const still = matchMedia("(prefers-reduced-motion: reduce)").matches; if (w < 900 || w / h < 1.15) { if (!still && w / h < .9 && h >= 440) c.classList.add("ride"); return; } const s = still ? w / 1440 : Math.min(w / 1440, h / 900); c.classList.add("staged", still ? "still-on" : "film-on"); c.style.setProperty("--s", s); c.style.setProperty("--bar", Math.max(.75, Math.min(1.15, s))); c.style.setProperty("--film", h * film + "px"); })();
+  </script>
+  <link slot="head" rel="preload" href={url("/scene/stage.webp")} as="image" fetchpriority="high" />
+  <link slot="head" rel="preload" href={url("/scene/crowd.webp")} as="image" />
+  {PROFILE.opening && <Opening />}
+  <a class="skip" href="#projects">Skip to projects</a>
+  <header class="bar"><a class="logo" href="#home" aria-label={`${name}, home`}><Logo /></a><Sound /><button type="button" id="menu-button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 32 24" aria-hidden="true">{[4, 12, 20].map((y, i) => <g><path d={`M3 ${y}H${[31, 27, 21][i]}`} /><circle cx="3" cy={y} r="2.4" /></g>)}</svg></button></header>
+  <nav class="menu" id="menu" aria-label="Sections" hidden>{SECTIONS.slice(1).map(([id, text]) => <a href={"#" + id}>{text}</a>)}</nav>
+  <Header home />
+  <main class="film" id="film"><div class="cam"><div class="stage" id="stage">
+    <Hero /><About /><div class="pin"><div class="pin-in"><Experience /></div></div><Skills />
+    <div class="walk"><div class="pin"><div class="pin-in"><Projects /><Player /></div></div><Awards /></div>
+    <div class="pin"><div class="pin-in"><Contact /></div></div>
+  </div></div></main>
+  <Request />
+  <script>import "../scripts/home";</script>
+</Base>

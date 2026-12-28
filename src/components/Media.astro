@@ -1,0 +1,9 @@
+---
+import type { Shot } from "../lib/types";
+import { isVideo, url } from "../lib/site";
+interface Props extends Shot { class?: string; controls?: boolean; lazy?: boolean }
+const { src, alt, class: name, controls, lazy } = Astro.props;
+---
+{isVideo(src)
+  ? <video class={name} src={url(src)} autoplay muted loop playsinline controls={controls} aria-label={alt}></video>
+  : <img class={name} src={url(src)} alt={alt} loading={lazy ? "lazy" : undefined} />}

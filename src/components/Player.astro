@@ -1,0 +1,10 @@
+---
+import { PROJECTS } from "../content";
+import { pageOf, url } from "../lib/site";
+const front = PROJECTS[0];
+---
+<section class="scene player" id="player"><img loading="lazy" decoding="async" class="wallpaper" src={url("/scene/wall.webp")} alt="" style="filter: brightness(.42)" /><div class="wide dusk"></div>
+  <div class="deck-layer"><div class="deck-crop"><div class="deck"><div class="lid"><div class="screen"></div><img loading="lazy" decoding="async" class="frame-img" src={url("/scene/lid.webp")} alt="" /></div><img loading="lazy" decoding="async" class="base" src={url("/scene/player.webp")} alt="Turntable with its lid open" /><span class="label" aria-hidden="true"><img loading="lazy" decoding="async" src={url(front.cover)} alt="" /></span><span class="spindle"></span></div></div></div>
+  <div class="play-text"><h2>{front.name}</h2><p class="line">{front.line}</p><p class="tools-line">{front.tools.join(", ")}</p><a class="btn project-link" href={pageOf(front)}>Open project page</a><div class="thumbs" role="group" aria-label="Screenshots"></div></div>
+  <div class="change"><p>Change the record</p><div class="others"></div><a href="#projects">Back to the shelf</a></div>
+</section>

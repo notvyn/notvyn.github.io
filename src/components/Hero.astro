@@ -1,0 +1,11 @@
+---
+import { PROFILE } from "../content";
+import { url } from "../lib/site";
+---
+<section class="scene hero" id="home">
+  <div class="hero-view cover"><img class="hall" src={url("/scene/stage.webp")} alt="A grand piano in a spotlight on a concert stage," /><img class="crowd" src={url("/scene/crowd.webp")} alt="" /><span class="flicker"></span></div>
+  <div class="title">
+    <div class="hero-text"><h1>{PROFILE.firstNames} <em>{PROFILE.lastName}</em></h1><p class="role">{PROFILE.headline}</p><p class="does">{PROFILE.intro}</p></div>
+    <a class="cue" href="#about"><span>Scroll to take the stage</span><i aria-hidden="true"></i></a>
+  </div>
+</section>

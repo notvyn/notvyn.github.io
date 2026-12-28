@@ -1,0 +1,97 @@
+/* The home page on phones and portrait tablets, on top of part 1 of home.css.
+   Every section keeps one order: title, then what you can choose, then the scene. Rows that don't fit slide sideways. */
+html:not(.staged) {
+  scroll-padding-top: 64px;
+
+  .scene { padding: 60px 20px; }
+  .scene > h2, .scene .heading { font-size: clamp(42px, 12vw, 56px); text-align: left; }
+  .hero { padding: 0; }
+
+  /* rows that slide: the next one always shows a little, so it is clear there is more */
+  .filters, .rack, .passes { display: flex; flex-wrap: nowrap; justify-content: flex-start; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; overscroll-behavior-x: contain; scroll-padding-inline: 20px; scrollbar-width: none; }
+  .filters::-webkit-scrollbar, .rack::-webkit-scrollbar, .passes::-webkit-scrollbar { display: none; }
+  .rack, .passes { scroll-snap-type: x proximity; }
+  .rack > *, .passes > * { flex: none; scroll-snap-align: start; }
+  .filters { gap: 26px; margin-top: 12px; font-size: 17px; -webkit-mask-image: linear-gradient(90deg, #0000, #000 20px calc(100% - 44px), #0000); mask-image: linear-gradient(90deg, #0000, #000 20px calc(100% - 44px), #0000); }
+  .filters button { flex: none; white-space: nowrap; }
+
+  .about { padding-top: 0; }
+  .desk { margin-bottom: 6px; } .desk img { aspect-ratio: 16 / 9; }   /* the shape has to be known early, or the picture has no width and never loads */
+  .desk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--night), #0b060400 18% 70%, var(--night)); }
+  .about .say { gap: 16px; } .about .btn { margin-top: 6px; }
+
+  /* the passes hang from the rail, under the title */
+  .experience { padding-bottom: 20px; background: none; }
+  .experience .rail { display: none; }
+  .experience .heading { order: 0; margin: 0; padding: 0; }
+  .passes { gap: 8px; margin-top: 10px; padding-top: 56px; padding-bottom: 40px; background: linear-gradient(var(--night), #0b060400 34px calc(100% - 90px), var(--night)), #0b0604 url("/scene/rail.webp") 50% 0 / auto 760px repeat-x; }
+  .pass { width: 296px; height: 563px; margin-top: -96px; clip-path: inset(96px 0 0); }   /* the clip shortens the ribbon, so the pass starts at the rail */
+  .pass h3 { font-size: 28px; } .pass p { font-size: 13.6px; line-height: 1.36; }
+
+  .skills { display: flex; flex-direction: column; }
+  .skills .filters { order: 1; gap: 10px; padding-block: 14px 26px; } .skills .filters button { width: 88px; font-size: 15px; } .sleeve { width: 72px; height: 72px; } .strings { order: 2; margin-top: 10px; }
+  .string { padding: 13px 0 14px; } .string .group { font-size: 16px; }
+  .string .tools { gap: 0 clamp(12px, 4vw, 28px); }
+  .tool { font-size: clamp(25px, 7.4vw, 46px); line-height: 1.12; }
+
+  /* the shelf stands right above the turntable: tap a record and it plays below */
+  .projects { padding-bottom: 0; background: linear-gradient(var(--night), #0b060400 120px), #0c0502 url("/scene/wall.webp") 12% 0 / auto 100%; }
+  .rack { margin-top: 14px; padding-block: 8px 16px; border-bottom-width: 12px; }
+  .lp { width: clamp(118px, 34vw, 170px); height: clamp(118px, 34vw, 170px); transition: translate .3s cubic-bezier(.3, 0, .1, 1), filter .3s; filter: brightness(.72); }
+  .lp.now { translate: 0 -4px; filter: none; }
+  .pick-text, .change { display: none; }
+
+  .player { padding: 22px 0 60px; }
+  .play-text { padding-top: 18px; display: grid; }
+  .play-text h2, .play-text h2.long { font-size: clamp(48px, 14vw, 72px); line-height: 1; }
+  .play-text .line { margin: 8px 0 4px; font-size: 18px; }
+  .play-text .tools-line { margin: 0; font-size: 16px; }
+  .thumbs { order: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 88px)); gap: 10px; margin: 18px 0 0; } .thumbs:empty { display: none; }
+  .thumbs button { width: 100%; height: auto; aspect-ratio: 3 / 2; }
+  .play-text .btn { order: 2; justify-self: start; margin-top: 24px; }
+
+  .awards { background: linear-gradient(var(--night), #0b060400 110px calc(100% - 140px), var(--night)), #0c0502 url("/scene/wall.webp") 92% 0 / auto 640px repeat-x; }
+  .awards .heading { text-align: center; }
+  .certificate { width: auto; margin-inline: -8px; } @media (min-width: 640px) { .certificate { margin-inline: auto; } }
+
+  /* the last scene is centred, like the first */
+  .contact { min-height: calc(100svh - 64px); gap: 28px; }
+  .contact .heading { font-size: clamp(50px, 14.5vw, 70px); text-align: center; }
+  .ticket-main { padding: 34px 30px; } .ticket-main .top { font-size: 13px; text-wrap: balance; } .ticket-main h3 { font-size: 46px; }
+}
+@media (min-width: 720px) { html:not(.staged) .passes { zoom: 1; padding-inline: 20px; } }
+@media (max-width: 350px) { html:not(.staged) .ticket-main { padding-inline: 24px; } html:not(.staged) .ticket-main .foot { font-size: 16px; } }
+/* short screens: keep the words clear of the piano and the cue */
+@media (max-height: 700px) { html:not(.staged) .hero-text { padding-top: 22px; } html:not(.staged) .hero-text .role { margin-top: 12px; font-size: 22px; } html:not(.staged) .hero-text .does { margin-top: 6px; font-size: 16px; line-height: 1.4; } }
+@media (max-height: 480px) { html:not(.staged) .hero { min-height: 400px; } }
+
+/* ---- what answers a finger. scripts/touch.ts does the rest ---- */
+.flying { position: absolute; z-index: 40; pointer-events: none; will-change: transform; } .flying img { position: absolute; inset: 0; width: 100%; height: 100%; } .flying img + img { inset: 33.4%; width: 33.2%; height: 33.2%; border-radius: 50%; object-fit: cover; }
+html:not(.staged) {
+  .away :is(.flicker, .label img, .cue i::after) { animation-play-state: paused; }
+  .pass { transform-origin: 50% 104px; -webkit-tap-highlight-color: transparent; }
+  .lp, .string, .thumbs button { -webkit-tap-highlight-color: transparent; }
+  .lp:active { scale: .95; } .lp { transition: translate .3s cubic-bezier(.3, 0, .1, 1), filter .3s, scale .2s; }
+  .string:active .tool { color: #ffc777; }
+  .deck-crop { touch-action: pan-y; } .screen > *, .deck .base { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* the stub gives when pressed, and hangs torn while the letter is open */
+  .stub { transform-origin: 0 0; transition: rotate .45s cubic-bezier(.3, 1.4, .5, 1), translate .45s cubic-bezier(.3, 1.4, .5, 1); } .stub:active { rotate: 2.5deg; }
+  &:has(.request[open]) .stub { rotate: 6deg; translate: 4px 10px; }
+}
+/* phones on their side don't get the scroll scenes (ride.css), only this: tied to the scroll itself, so the browser moves them without any script. Browsers without this simply show them still.
+   The long names are needed: the short "animation" line comes out wrong once the build has shrunk it. */
+@supports (animation-timeline: view()) {
+  html:not(.staged, .ride) {
+    .desk, .deck-crop { overflow: clip; }
+    .hall, .crowd, .hero-text { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); animation-range: 0 90svh; }
+    .hall { animation-name: closer; transform-origin: 50% 78%; } .crowd { animation-name: past; transform-origin: 50% 100%; } .hero-text { animation-name: leave; }
+    .desk img { animation-name: settle; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 0% cover 60%; transform-origin: 80% 40%; }
+    .deck { perspective: 1100px; }
+    .lid { animation-name: lift; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 10% entry 105%; }
+  }
+}
+@keyframes closer { to { transform: scale(1.3); } }
+@keyframes past { to { transform: translateY(22%) scale(1.35); } }
+@keyframes leave { to { transform: translateY(-46px); opacity: 0; } }
+@keyframes settle { from { transform: scale(1.16); } }
+@keyframes lift { from { transform: rotateX(-78deg); } }

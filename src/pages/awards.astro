@@ -1,0 +1,24 @@
+---
+/* Every award in content.ts. The home page links here from the awards wall. */
+import Base from "../layouts/Base.astro";
+import Certificate from "../components/Certificate.astro";
+import Header from "../components/Header.astro";
+import Logo from "../components/Logo.astro";
+import Sound from "../components/Sound.astro";
+import { AWARDS, PROFILE } from "../content";
+import { checkContent } from "../lib/check";
+import { url } from "../lib/site";
+import "../styles/project.css";
+import "../styles/awards.css";
+checkContent();
+const name = `${PROFILE.firstNames} ${PROFILE.lastName}`;
+---
+<Base title={`Awards, ${name}`} description={`All ${AWARDS.length} awards, scholarships and competition results of ${name}.`}>
+  <Header />
+  <main>
+    <header class="head"><a href={url("/#awards")}>Back to the show</a><Sound /><a class="logo" href={url("/")} aria-label={`${name}, home`}><Logo /></a></header>
+    <h1>All awards</h1>
+    <Certificate awards={AWARDS} />
+  </main>
+  <script>import "../scripts/everywhere";</script>
+</Base>
