@@ -73,11 +73,11 @@ def lid(y0,y1,z,th,shape=None):
     me=bpy.data.meshes.new('lid');bm.to_mesh(me);bm.free();o=bpy.data.objects.new('lid',me);d=o.modifiers.new('v','BEVEL');d.width=.007;d.segments=6;d.limit_method='ANGLE';d.angle_limit=R(40);d.harden_normals=True
     for p in me.polygons:p.use_smooth=True
     return add(o,BLACK)
-OPEN=float(os.environ.get('OPEN',0));FOLD=float(os.environ.get('FOLD',0))      # the lid. OPEN: how far it is raised, FOLD: how far its front part is folded back, both from 0 to 1
-LIFT=R(29)*OPEN;up=empty((lx,.46,-.01));up.rotation_euler=(0,-LIFT,0);fold=empty((0,0,.0125),0,up,-math.pi*FOLD)
+OPEN=float(os.environ.get('OPEN',0))      # how far the lid is raised, from 0 to 1. It moves in one piece
+LIFT=R(29)*OPEN;up=empty((lx,.46,-.01));up.rotation_euler=(0,-LIFT,0)
 def hold(o,e,at):
     o.parent=e;o.location=Vector(o.location)-Vector(at);return o
-hold(lid(.158,.4585,0,.02),fold,(lx,.46,.0025))
+hold(lid(.158,.4585,0,.02),up,(lx,.46,-.01))
 bend=[(rx,.4615),(rx,.75)]
 def bz(a,b,c,d,n=30):return [tuple((1-t)**3*a[i]+3*(1-t)**2*t*b[i]+3*(1-t)*t*t*c[i]+t**3*d[i] for i in(0,1)) for t in [k/n for k in range(1,n+1)]]
 bend+=bz((rx,.75),(rx,1.15),(.12,1.0),(.05,1.5))+bz((.05,1.5),(.02,1.86),(-.1,1.98),(-.34,1.98))+bz((-.34,1.98),(-.6,1.98),(lx,1.9),(lx,1.68))+[(lx,.4615)]
@@ -89,7 +89,7 @@ hold(box(1.44,.0028,.003,(0,.46,-.0008),BR,.0008),up,(lx,.46,-.01))
 for s in(-1,1):
     box(.105,.37,.16,(s*.6875,-.03,-.095),BLACK,.012,seg=6)
 _in=[(rx-.012,.30)]+[(x-.012 if x>0 else x*.985,y_-.012) for x,y_ in bend[1:-1]]+[(lx+.012,.30)]
-if OPEN or FOLD:      # the inside is only built while it can be seen
+if OPEN:      # the inside is only built while it can be seen
     WOOD=mat('wood',srgb('#a5622a'),.3,coat=.6);PLATE=mat('plate',srgb('#d8a04a'),.34,.85);STR=mat('strings',srgb('#e6d2ab'),.22,1);COP=mat('copper',srgb('#c4702f'),.28,1)
     loop=[p for k,p in enumerate(_in) if math.dist(p,_in[k-1])>1e-5];n=len(loop)
     def inset(d):
@@ -117,7 +117,7 @@ if OPEN or FOLD:      # the inside is only built while it can be seen
     VEN=mat('veneer',srgb('#8a4a1e'),.34,coat=.7);nt_=VEN.node_tree;tc_=nt_.nodes.new('ShaderNodeTexCoord');mp_=nt_.nodes.new('ShaderNodeMapping');no_=nt_.nodes.new('ShaderNodeTexNoise');rp_=nt_.nodes.new('ShaderNodeValToRGB')
     mp_.inputs['Scale'].default_value=(16,1.1,1);no_.inputs['Detail'].default_value=8;no_.inputs['Distortion'].default_value=.9;rp_.color_ramp.elements[0].position=.3;rp_.color_ramp.elements[0].color=(*srgb('#5a2a0e'),1);rp_.color_ramp.elements[1].position=.7;rp_.color_ramp.elements[1].color=(*srgb('#b56a30'),1)
     nt_.links.new(tc_.outputs['Object'],mp_.inputs[0]);nt_.links.new(mp_.outputs[0],no_.inputs[0]);nt_.links.new(no_.outputs[0],rp_.inputs[0]);nt_.links.new(rp_.outputs[0],nt_.nodes['Principled BSDF'].inputs['Base Color'])
-    loop=[p for k,p in enumerate(bend) if math.dist(p,bend[k-1])>1e-5];n=len(loop);vn=lid(0,0,-.0195,.004,inset(.022));vn.data.materials.clear();vn.data.materials.append(VEN);hold(vn,up,(lx,.46,-.01))
+    whole=[(x,.161 if y_==.4615 else y_) for x,y_ in bend];loop=[p for k,p in enumerate(whole) if math.dist(p,whole[k-1])>1e-5];n=len(loop);vn=lid(0,0,-.0195,.004,inset(.022));vn.data.materials.clear();vn.data.materials.append(VEN);hold(vn,up,(lx,.46,-.01))
     gl=bpy.data.lights.new('g','AREA');gl.shape='RECTANGLE';gl.size=.9;gl.size_y=.9;gl.energy=13*OPEN;gl.color=(1,.70,.40);go=bpy.data.objects.new('g',gl);C.objects.link(go);go.location=(.12,1.0,-.02);go.rotation_euler=(math.pi,0,0);go.visible_camera=False;go.visible_glossy=False
     # the prop: its foot turns on the rim and its head slides along the lid as it comes down
     if LIFT>.005:
@@ -216,10 +216,16 @@ def rod(r,l,x,m,r2=None,v=6):
     bpy.ops.mesh.primitive_cone_add(vertices=v,radius1=r,radius2=r if r2 is None else r2,depth=l,location=(0,0,0),rotation=(0,R(90),0));o=bpy.context.object;o.parent=Q;o.location=(x,0,0);o.data.materials.append(m)
 rod(.0037,.135,0,mat('pen',srgb('#6b120d'),.25,coat=.8));rod(.0039,.012,-.0735,BR,v=24);rod(.0036,.009,-.084,mat('er',srgb('#d9b9a0'),.8),v=24);rod(.0037,.016,.0755,mat('wd',srgb('#d6a878'),.7),.0009,24);rod(.0009,.004,.0855,EB,.0001,12)
 
-# BARE=1 leaves the piano empty: the view from the seats, before your things appear
-BARE=bool(os.environ.get('BARE'))
-if BARE:
-    for o in set(C.objects)-_before:o.hide_render=True
+# AT: where the scroll is, in pictures from 0 to 31. Your things are lowered onto the closed lid one after the other, the way props are flown in
+AT=float(os.environ.get('AT',31));FROM=1.15 if os.environ.get('PH') else .85
+def part(a,z):return min(1,max(0,(AT-a)/(z-a)))
+def fly(roots,a,z):
+    u=part(a,z);dz=FROM*(1-u)**3
+    for o in roots:
+        o.location.z+=dz
+        for c in [o,*o.children_recursive]:c.hide_render=c.hide_viewport=(u<=0)
+fly([L],9,13);fly([o for o in set(C.objects)-_before if not o.parent and o not in (L,P)],11,15);fly([P],13,17)
+u=part(12,16);u=u*u*(3-2*u);sc.rotation_euler.x=R(90-105*u)      # the laptop opens once it is down
 # ---- legs, pedals, bench ----
 FZ=-1.02
 def leg(x,y,w0,w1,zt,zb,m=BLACK,ferr=True):
@@ -323,6 +329,6 @@ vs=[mw@v.co for v in QP.data.vertices];gx,gy=60,72;M=np.zeros((gy,gx),np.uint8) 
 for j in range(gy):
     for i in range(gx):
         a,b=(i+.5)/gx,1-(j+.5)/gy;p=vs[0].lerp(vs[1],a).lerp(vs[3].lerp(vs[2],a),b);d_=p-co.location;hit=S.ray_cast(dg,co.location,d_.normalized(),distance=d_.length+.05);M[j,i]=255 if hit[0] and (hit[1]-p).length<.004 else 0
-np.save(OUT+'.npy',M*(not BARE));json.dump([[a.x,1-a.y] for a in (wc(S,co,v) for v in vs)],open(OUT+'.json','w'))
+np.save(OUT+'.npy',M*(not QP.hide_render));json.dump([[a.x,1-a.y] for a in (wc(S,co,v) for v in vs)],open(OUT+'.json','w'))
 if __name__=='__main__':
     if not os.environ.get('DRY'):bpy.ops.render.render(write_still=True)

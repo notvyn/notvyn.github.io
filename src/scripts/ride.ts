@@ -3,7 +3,7 @@
    Each one sits in a .pin (index.astro) that is taller than what it holds; styles/ride.css has the shapes.
    Everything is worked out from the scroll position, and nothing runs while the page is still. */
 import { url } from "../lib/site";
-import { $, $$, buzz, root as html } from "./dom";
+import { $, $$, buzz, FLIGHT, flightOrder, picture, root as html } from "./dom";
 import { choose, coverOf, covers, current, frontBox, match, place, ready, run, under } from "./records";
 import { play } from "./sound";
 
@@ -17,30 +17,29 @@ let on = false, raf = 0, clock = 0, now = 0, w = 0, h = 0, tall = 0;   // h: the
 
 /* ---- 1. from the audience to the piano, over the keys, to the desk ---- */
 const view = $(".hero-view"), hall = $(".hall"), crowd = $(".crowd"), words = $(".hero-text"), cue = $(".cue");
-const FRAMES = 32, K = 1600 / 560, got: boolean[] = [];   // K: how close the camera is where the flight starts, as in film.ts
+const K = 1600 / 560, got: boolean[] = [];   // K: how close the camera is where the flight starts, as in film.ts
 const reel: ImageBitmap[] = []; let asked = false, desk: ImageBitmap | null = null, screen: HTMLCanvasElement | null = null, fade: E | null = null, frame = -1;
 
 function fetchFlight() {
   if (asked) return; asked = true; const load = async () => {
-    // every fourth picture first, so a quick scroll already has something to show
-    const order = [0, 2, 1, 3].flatMap((from) => Array.from({ length: FRAMES / 4 }, (_, i) => i * 4 + from)), get = async (name: string) => createImageBitmap(await (await fetch(url(`/flight/phone/${name}.webp`))).blob());   // unpacked once, so drawing one costs next to nothing
-    for (let n = 0; n < order.length; n += 4) await Promise.all(order.slice(n, n + 4).map((i) => get(String(i).padStart(2, "0")).then((m) => { reel[i] = m; got[i] = true; wake(); }, () => { /* the ones around it stand in */ })));
+    const get = async (name: string) => createImageBitmap(await (await fetch(url(`/flight/phone/${name}.webp`))).blob());   // unpacked once, so drawing one costs next to nothing
+    for (let n = 0; n < FLIGHT; n += 4) await Promise.all(flightOrder.slice(n, n + 4).map((i) => get(String(i).padStart(2, "0")).then((m) => { reel[i] = m; got[i] = true; wake(); }, () => { /* the ones around it stand in */ })));
     await get("desk").then((m) => { desk = m; frame = -1; wake(); }, () => { /* the last picture of the flight stays */ });
   };
   document.readyState === "complete" ? void load() : addEventListener("load", () => void load(), { once: true });
 }
-const nearest = (f: number) => { for (let d = 0; d < FRAMES; d++) { if (got[f - d]) return f - d; if (got[f + d]) return f + d; } return -1; };
+const nearest = (f: number) => { for (let d = 0; d < FLIGHT; d++) { if (got[f - d]) return f - d; if (got[f + d]) return f + d; } return -1; };
 
 function drawHero() {
   const t = now / h, z = ease(part(t, .03, .95)), k = Math.pow(K, z), e = (k - 1) / (K - 1), T = tall;
-  const seen = part(t, .8, .95), f = nearest(Math.round(ease(part(t, .9, 1.95)) * (FRAMES - 1))), flying = f >= 0 && seen > 0;
+  const seen = part(t, .8, .95), f = nearest(picture(part(t, .9, 1.95))), flying = f >= 0 && seen > 0;
   hall.style.transform = `translate(${mix(w / 2, w / 2 + T / 36, e) - w / 2 * k}px,${mix(.7022, .5, e) * T - .7022 * T * k}px) scale(${k})`;
   crowd.style.transform = `translateY(${T * .1 * e}px) scale(${1 + .9 * e})`; show(crowd, 1 - part(t, .5, .85));   // the front rows are closer, so they pass faster
   hall.style.visibility = flying && seen >= 1 ? "hidden" : "";
   const out = part(t, .03, .5); words.style.transform = `translateY(${-h * .2 * ease(out)}px) scale(${1 + .18 * out})`; show(words, 1 - ease(clamp(out * 1.2))); show(cue, 1 - part(t, 0, .18));
   if (!screen || !fade) return; show(screen, flying ? seen : 0);
   const back = ease(part(t, 1.3, 1.95)), fit = Math.min(1, w * 1.04 / (T * 7 / 9)); screen.style.transform = `translateX(-50%) scale(${mix(1, fit, back)})`; fade.style.transform = `translateY(${T * (1 - fit) * (1 - back)}px)`; show(fade, clamp(back * 5));   // the dark below follows the picture's lower edge
-  const pick = f === FRAMES - 1 && desk ? FRAMES : f; if (!flying || pick === frame) return; frame = pick; const m = pick === FRAMES ? desk! : reel[f]; if (screen.width !== m.width) { screen.width = m.width; screen.height = m.height; } screen.getContext("2d", { alpha: false })!.drawImage(m, 0, 0);
+  const pick = f === FLIGHT - 1 && desk ? FLIGHT : f; if (!flying || pick === frame) return; frame = pick; const m = pick === FLIGHT ? desk! : reel[f]; if (screen.width !== m.width) { screen.width = m.width; screen.height = m.height; } screen.getContext("2d", { alpha: false })!.drawImage(m, 0, 0);
 }
 
 /* ---- the held sections ---- */

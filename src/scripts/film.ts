@@ -1,6 +1,6 @@
 import { PROJECTS } from "../content";
 import { FILM, url } from "../lib/site";
-import { $, $$, calm, root as html } from "./dom";
+import { $, $$, calm, FLIGHT, flightOrder, picture, root as html } from "./dom";
 import { covers, current, place, run } from "./records";
 import { ride, rideRail, rideTo, ridePicked, stop } from "./ride";
 import { play } from "./sound";
@@ -25,12 +25,10 @@ declare global { interface Window { jumpTo(t: number): void } }
   const show = (e: E, o: number) => { e.style.opacity = String(o); e.style.visibility = o < .004 ? "hidden" : ""; };
   const zoom = (e: E, k: number) => { e.style.transform = `translate(${720 - 720 * cover * k}px,${450 - 450 * cover * k}px) scale(${cover * k})`; };
 
-  /* the flight's 32 pictures: every fourth first, so a quick scroll already has something to show, then the ones between */
   async function fetchFlight(all: HTMLImageElement[]) {
-    const order = [0, 2, 1, 3].flatMap((from) => all.map((_, i) => i).filter((i) => i % 4 === from));
-    for (let n = 0; n < order.length; n += 4) await Promise.all(order.slice(n, n + 4).map((i) => { all[i].src = url(`/flight/${String(i).padStart(2, "0")}.webp`); return all[i].decode().then(() => { got[i] = true; wake(); }, () => { /* the ones around it stand in */ }); }));
+    for (let n = 0; n < FLIGHT; n += 4) await Promise.all(flightOrder.slice(n, n + 4).map((i) => { all[i].src = url(`/flight/${String(i).padStart(2, "0")}.webp`); return all[i].decode().then(() => { got[i] = true; wake(); }, () => { /* the ones around it stand in */ }); }));
   }
-  const got: boolean[] = [], nearest = (f: number) => { for (let d = 0; d < 32; d++) { if (got[f - d]) return f - d; if (got[f + d]) return f + d; } return -1; };
+  const got: boolean[] = [], nearest = (f: number) => { for (let d = 0; d < FLIGHT; d++) { if (got[f - d]) return f - d; if (got[f + d]) return f + d; } return -1; };
 
   /* phones and portrait tablets get the stacked page, with its own scroll scenes (ride.ts); reduced motion gets the stage without the film */
   function layout() {
@@ -39,7 +37,7 @@ declare global { interface Window { jumpTo(t: number): void } }
       mode = next; html.classList.toggle("staged", next !== "stack"); html.classList.toggle("film-on", next === "film"); html.classList.toggle("still-on", next === "still");
       [...Object.values(view), ...Object.values(el), ...passes, ...frames, ...rows].forEach((e) => { for (const p of ["transform", "opacity", "visibility", "filter", "pointer-events", "--lit"]) e.style.removeProperty(p); });
       Strings.pose(0, rows.map(() => 1)); place(current);
-      if (next === "film" && !reel) { const load = () => { reel = Array.from({ length: 32 }, () => { const m = new Image(); m.decoding = "async"; return m; }); void fetchFlight(reel); }; document.readyState === "complete" ? load() : addEventListener("load", load, { once: true }); }
+      if (next === "film" && !reel) { const load = () => { reel = Array.from({ length: FLIGHT }, () => { const m = new Image(); m.decoding = "async"; return m; }); void fetchFlight(reel); }; document.readyState === "complete" ? load() : addEventListener("load", load, { once: true }); }
       frame = -1;
     }
     if (mode === "film") { const s = Math.min(w / 1440, h / 900); cover = Math.max(1, w / s / 1440, h / s / 900); wide = Math.max(1, w / s / 2160, h / s / 900); low = Math.round((h / s - 900) / 2); html.style.setProperty("--low", low + "px"); html.style.setProperty("--s", String(s)); html.style.setProperty("--bar", String(Math.max(.75, Math.min(1.15, s)))); unit = h * .82; extra = steps() * STEP; html.style.setProperty("--film", (END + extra + LIGHTS) * unit + h + "px"); }
@@ -76,7 +74,7 @@ declare global { interface Window { jumpTo(t: number): void } }
     el.hero.style.transform = `translate(${720 + (mix(C[0], 720, e) - 720 - C[0] * k) * m}px,${450 + (mix(C[1], 450, e) - 450 - C[1] * k) * m}px) scale(${k * m})`; el.crowd.style.transform = `translateY(${60 * e}px) scale(${1 + .8 * e})`;   // the front rows are closer, so they pass faster
     el.title.style.transform = `translateY(${-170 * ease(t)}px) scale(${1 + .25 * t})`; show(el.title, 1 - ease(clamp(t * 1.25))); show(view.home, 1 - part(1.72, 1.8));
     /* 2. the flight over the piano, then the desk */
-    const f = nearest(Math.round(ease(part(1.76, 3)) * 31)); if (reel && f >= 0 && f !== frame) { pen.drawImage(reel[f], 0, 0, 1280, 720); frame = f; }
+    const f = nearest(picture(part(1.76, 3))); if (reel && f >= 0 && f !== frame) { pen.drawImage(reel[f], 0, 0, 1280, 720); frame = f; }
     show(el.still, reel && frame >= 0 ? part(2.96, 3.1) : 1); show(el.veil, part(2.5, 3)); const s = ease(part(2.72, 3.12)); show(el.say, s); el.say.style.transform = `translateX(${(s - 1) * 60}px)`;
     /* 3. the backstage rail rises from below, the way the page is moving */
     const up = glide(part(3.7, 4.85)); zoom(el.desk, 1 + .1 * up); view.about.style.transform = `translateY(${-up * 980}px)`; show(view.about, up >= 1 ? 0 : ease(part(1.35, 1.66)));
