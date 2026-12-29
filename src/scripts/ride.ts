@@ -54,7 +54,7 @@ function rider(row: E) {
 const passes = rider($(".passes"));
 
 /* 3. the record rises out of its sleeve, drops onto the turntable, and the lid opens on the project */
-const lid = $(".lid"), label = $(".label"), LAND = .5; let disc: E | null = null, turning: E | null = null, sticker: HTMLImageElement | null = null, landed = false, cover = -1;
+const lid = $(".lid"), label = $(".label"), plate = $(".plate"), LAND = .5; let disc: E | null = null, turning: E | null = null, sticker: HTMLImageElement | null = null, landed = false, cover = -1;
 /* in screens: a moment for the first cover, what each further one gets, then the drop and the shelf moving up */
 const WAIT = .12, EACH = .3, DROP = 1.05, SETTLE = .25, rack = $(".rack"), records = $$(".lp"), blurb = $(".pick-text"), notes = $(".play-text"); let climb = 0;
 const count = () => records.filter((e) => !e.hidden).length, steps = () => count() - 1, tour = () => h * (WAIT + EACH * steps() + WAIT), playerLength = () => tour() + h * (DROP + SETTLE + .1);
@@ -99,7 +99,7 @@ export function ridePicked(i: number, sorted = false) {
 /** the link to the turntable plays the cover in front */
 export function rideTo(id: string, smooth: boolean) { if (!on || id !== "player" || !smooth) return false; playIt(current); return true; }
 function drawRecord(p: number, box: E) {
-  const down = p >= LAND; if (down !== landed) { landed = down; label.style.opacity = down ? "" : "0"; if (down) { play("needle", 1, 600); buzz(12); } }
+  const down = p >= LAND; if (down !== landed) { landed = down; label.style.opacity = down ? "" : "0"; plate.style.opacity = down ? "" : "1"; if (down) { play("needle", 1, 600); buzz(12); } }
   const open = ease(part(p, .54, .97)); lid.style.transform = open < 1 ? `perspective(1100px) rotateX(${(open - 1) * 86}deg)` : ""; show(lid, clamp(open * 6));
   if (!disc || !turning || !sticker) return; disc.style.visibility = p > 0 && !down ? "visible" : "hidden"; if (p <= 0 || down) return;
   if (cover !== current) { cover = current; sticker.src = coverOf(current); }
@@ -176,7 +176,7 @@ export function ride(yes: boolean) {
     }
     contact.classList.remove("waiting"); landed = true; frame = -1; now = scrollY; fetchFlight(); measure(); covers.sync(); place(current);
   } else {
-    $(".tally").style.top = ""; [hall, crowd, words, cue, lid, label, ticket, stub, credit, touch, flap, wires, pins.player.inner, blurb, notes, ...records, ...envelope, ...rows].forEach((e) => { for (const p of ["transform", "opacity", "visibility", "z-index", "margin-bottom", "top"]) e.style.removeProperty(p); });
+    $(".tally").style.top = ""; [hall, crowd, words, cue, lid, label, plate, ticket, stub, credit, touch, flap, wires, pins.player.inner, blurb, notes, ...records, ...envelope, ...rows].forEach((e) => { for (const p of ["transform", "opacity", "visibility", "z-index", "margin-bottom", "top"]) e.style.removeProperty(p); });
     if (disc) disc.style.visibility = "hidden";
   }
 }

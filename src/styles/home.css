@@ -96,7 +96,7 @@ html:not(.opening-on) .flicker { animation: lamp 8s linear infinite; }
 .rack { display: flex; gap: 14px; overflow-x: auto; margin: 26px -20px 0; padding: 6px 20px 18px; border-bottom: 14px solid #4a200c; box-shadow: 0 14px 18px -8px #000; }
 .lp { position: relative; flex: none; width: 150px; height: 150px; }
 .lp .sleeve, .lp .sleeve img { display: block; width: 100%; height: 100%; object-fit: fill; }
-.lp .back, .lp .disc, .lp .top, .lp .open, .lp .spine, .lp .floor, .small-deck, .fly { display: none; }
+.lp .back, .lp .disc, .lp .top, .lp .open, .lp .spine, .lp .floor, .small-deck, .fly, .peg { display: none; }
 .lp.now { outline: 3px solid var(--amber); outline-offset: 3px; }
 .pick-text { padding-top: 28px; }
 .tally { display: none; font-size: 17px; color: var(--sand); font-variant-numeric: tabular-nums; }
@@ -108,6 +108,7 @@ html:not(.opening-on) .flicker { animation: lamp 8s linear infinite; }
 .deck-crop { overflow: hidden; }
 .deck { --lx: 1.667%; --ly: 7.667%; --lw: 63.96%; --lh: 61.33%; --sx: 2.4%; --sy: 4%; --sw: 95.3%; --sh: 89%; position: relative; width: 150%; aspect-ratio: 1440 / 900; }
 .deck .base { position: absolute; left: -19.444%; top: 0; width: 138.889%; max-width: none; height: 100%; }
+.plate { position: absolute; left: 6.944%; top: 66.204%; width: 34.722%; height: 23.148%; max-width: none; opacity: 0; }   /* the empty platter, until the first record lands on it (ride.ts) */
 .lid { position: absolute; left: var(--lx); top: var(--ly); width: var(--lw); height: var(--lh); transform-origin: 50% 100%; }
 .lid .frame-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
 .screen { position: absolute; left: var(--sx); top: var(--sy); width: var(--sw); height: var(--sh); background: #050302; overflow: hidden; }
@@ -263,8 +264,9 @@ html:not(.opening-on) .flicker { animation: lamp 8s linear infinite; }
 .staged .lifted .lp.now .disc { visibility: hidden; }
 .staged .small-deck { display: block; position: absolute; left: -280px; top: 498px; width: 2000px; height: 420px; max-width: none; }
 .staged .fly { display: block; position: absolute; left: 0; top: 0; width: 300px; height: 300px; margin: -150px 0 0 -150px; visibility: hidden; }
+.staged .peg { display: block; position: absolute; left: -3.5px; top: -17px; width: 6.5px; height: 19px; transform-origin: 3.5px 17px; border-radius: 40% 40% 50% 50%; background: linear-gradient(90deg, #7a4a12, #e8b45c 45%, #7a4a12); opacity: 0; pointer-events: none; }   /* the pin through the record, as in the close-up */
 .staged .fly img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.staged .fly .fly-label { inset: 33.4%; width: 33.2%; height: 33.2%; border-radius: 50%; object-fit: cover; }
+.staged .fly .fly-label { inset: 32.6%; width: 34.8%; height: 34.8%; border-radius: 50%; object-fit: cover; }
 .staged .pick-text { position: absolute; left: 770px; top: 592px; width: 570px; padding: 0; }
 .staged .pick-text h3 { font-size: 82px; line-height: 72px; } .staged .pick-text h3.long { font-size: 66px; }
 .staged .pick-text p { min-height: 2.8em; margin: 16px 0 20px; font-size: 24px; line-height: 1.4; }
