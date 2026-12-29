@@ -62,7 +62,7 @@ declare global { interface Window { jumpTo(t: number): void } }
 
   const swings = [...passes, ...frames].map((e, i) => { const p = i < passes.length; return { e, p, n: p ? i : i - passes.length, a: 0, v: 0, k: p ? 46 + i * 7 : 90 + (i % 3) * 14, g: p ? 1 : .22 }; });
   swings.forEach((o) => o.e.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse" || mode !== "film") return; o.v += (e.movementX < 0 ? 1 : -1) * (o.p ? 46 : 16); wake(); if (o.p) play("pass", .45, 250); }));   // brushing past sets them swinging
-  const SMALL = { x: 319, y: 700, w: 300, h: 130, scale: 1.56 }, BIG = { x: 350, y: 691 };   // the platter on the shelf scene and close up
+  const SMALL = { x: 317.5, y: 696.5, w: .976, h: .42, lean: -.195, scale: 1.56 }, BIG = { x: 350, y: 691 };   // the platter on the shelf scene and close up. On the shelf it is seen from the side, so it leans
   const K = 1600 / 560, C = [720, 632];   // the stage picture was taken from the spot where the flight starts, so zooming to this point joins the two
 
   function draw(dt: number) {
@@ -110,7 +110,7 @@ declare global { interface Window { jumpTo(t: number): void } }
     /* once it leaves the sleeve it falls by itself, so it never hangs in the air when scrolling pauses */
     const down = p > .02; falling = fallen !== (down ? 1 : 0); const landed = fallen; fallen = Math.max(clamp(fallen + (down ? dt : -dt) / .62), clamp((p - .3) / .15)); if (landed < .9 && fallen >= .9 && down) play("needle", 1, 900);
     const fall = fallen, drop = ease(clamp(fall * 1.15)), gravity = fall < .82 ? (fall / .82) ** 2 : 1 - .045 * Math.sin(Math.PI * (fall - .82) / .18), flying = fallen > 0 && swap < 1; el.rack.classList.toggle("lifted", fallen > 0); el.fly.style.visibility = flying ? "visible" : "hidden"; el.fly.style.opacity = "" + (1 - swap);
-    if (flying) { const x = mix(453, SMALL.x, drop), y = mix(334, SMALL.y, gravity); el.fly.style.transform = `translate(${cx + (x - SMALL.x) * grow}px,${cy + (y - SMALL.y) * grow}px) scale(${mix(.92, SMALL.w / 300, drop) * grow},${mix(1, SMALL.h / 300, drop) * grow}) rotate(${60 + 80 * drop}deg)`; el.flyLabel.style.opacity = "1"; }
+    if (flying) { const x = mix(453, SMALL.x, drop), y = mix(334, SMALL.y, gravity); el.fly.style.transform = `translate(${cx + (x - SMALL.x) * grow}px,${cy + (y - SMALL.y) * grow}px) matrix(${mix(.92, SMALL.w, drop) * grow},0,${SMALL.lean * drop * grow},${mix(1, SMALL.h, drop) * grow},0,0) rotate(${60 + 80 * drop}deg)`; el.flyLabel.style.opacity = "1"; }
     const shrink = grow / SMALL.scale; el.deck.style.transform = `translate(${cx - BIG.x * shrink}px,${cy - BIG.y * shrink}px) scale(${shrink})`; show(view.player, pan < 1 ? swap : 0); el.dusk.style.opacity = "" + swap * (1 - pan);
     const open = ease(clamp((p - .6) / .34)); el.lid.style.transform = open < 1 ? `perspective(2400px) rotateX(${(open - 1) * 88}deg)` : ""; show(el.lid, clamp(open * 6));
     const talk = ease(clamp((p - .8) / .2)); show(el.playText, talk); show(el.change, talk); el.playText.style.transform = el.change.style.transform = `translateX(${(1 - talk) * 50}px)`;
