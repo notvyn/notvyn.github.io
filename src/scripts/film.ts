@@ -1,5 +1,6 @@
+import { setPegs, tell } from "./pegs";
 import { PROJECTS } from "../content";
-import { FILM, url } from "../lib/site";
+import { FILM, SECTIONS, url } from "../lib/site";
 import { $, $$, calm, FLIGHT, flightOrder, picture, root as html } from "./dom";
 import { covers, current, place, run } from "./records";
 import { ride, rideRail, rideTo, ridePicked, stop } from "./ride";
@@ -40,7 +41,7 @@ declare global { interface Window { jumpTo(t: number): void } }
       if (next === "film" && !reel) { const load = () => { reel = Array.from({ length: FLIGHT }, () => { const m = new Image(); m.decoding = "async"; return m; }); void fetchFlight(reel); }; document.readyState === "complete" ? load() : addEventListener("load", load, { once: true }); }
       frame = -1;
     }
-    if (mode === "film") { const s = Math.min(w / 1440, h / 900); cover = Math.max(1, w / s / 1440, h / s / 900); wide = Math.max(1, w / s / 2160, h / s / 900); low = Math.round((h / s - 900) / 2); html.style.setProperty("--low", low + "px"); html.style.setProperty("--s", String(s)); html.style.setProperty("--bar", String(Math.max(.75, Math.min(1.15, s)))); unit = h * .82; extra = steps() * STEP; html.style.setProperty("--film", (END + extra + LIGHTS) * unit + h + "px"); }
+    if (mode === "film") { const s = Math.min(w / 1440, h / 900); cover = Math.max(1, w / s / 1440, h / s / 900); wide = Math.max(1, w / s / 2160, h / s / 900); low = Math.round((h / s - 900) / 2); html.style.setProperty("--low", low + "px"); html.style.setProperty("--s", String(s)); html.style.setProperty("--bar", String(Math.max(.75, Math.min(1.15, s)))); unit = h * .82; extra = steps() * STEP; html.style.setProperty("--film", (END + extra + LIGHTS) * unit + h + "px"); setPegs(SECTIONS.map(([id]) => film.offsetTop + scrollOf(STOP[id]) * unit), (END + extra + LIGHTS) * unit); }
     if (mode === "still") { html.style.setProperty("--s", String(w / 1440)); html.style.setProperty("--bar", String(Math.max(.75, Math.min(1.15, w / 1440)))); }
     if (mode !== "stack") rows.forEach((r) => { const t = $(".tools", r); t.style.zoom = ""; if (t.scrollWidth > 1010) t.style.zoom = String(1010 / t.scrollWidth); }); else rows.forEach((r) => { $(".tools", r).style.zoom = ""; });
     if (!document.activeElement?.matches("input, textarea")) ride(mode === "stack" && !calm.matches && w / h < .9 && h >= 440); Strings.measure(); wake();   // a keyboard sliding up is not a new screen
@@ -132,7 +133,7 @@ declare global { interface Window { jumpTo(t: number): void } }
     const on: Record<Place, boolean> = { home: now < .8, about: now > 2.6 && now < 4, experience: now > 4.4 && now < 5.9, skills: now > 6.5 && now < 8.3, projects: now > 9 && now < 10.9, player: now > 11.3 && now < 13.4, awards: now > 13.8 && now < 15.2, contact: now > 17.5 };
     for (const id of Object.keys(on) as Place[]) view[id].style.pointerEvents = on[id] ? "" : "none";
     const here = now < 1.6 ? "home" : now < 4.3 ? "about" : now < 6.2 ? "experience" : now < 8.7 ? "skills" : now < 13.6 ? "projects" : now < 15.7 ? "awards" : "contact";
-    if (here !== shownHere) { shownHere = here; $$<HTMLAnchorElement>(".site nav a").forEach((a) => a.toggleAttribute("aria-current", a.hash === "#" + here)); }
+    if (here !== shownHere) { shownHere = here; tell(here); $$<HTMLAnchorElement>(".site nav a").forEach((a) => a.toggleAttribute("aria-current", a.hash === "#" + here)); }
   }
   /* phones: the ticket waits below until it scrolls into view */
   new IntersectionObserver((seen) => { if (seen.some((x) => x.isIntersecting)) view.contact.classList.remove("waiting"); else if (mode === "stack" && !html.classList.contains("ride")) view.contact.classList.add("waiting"); }, { threshold: .35 }).observe(view.contact);

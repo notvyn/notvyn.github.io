@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Logo from "../components/Logo.astro";
+import Pegs from "../components/Pegs.astro";
 import Header from "../components/Header.astro";
 import Sound from "../components/Sound.astro";
 import Opening from "../components/Opening.astro";
@@ -17,6 +18,7 @@ import { PROFILE, PROJECTS } from "../content";
 import { checkContent } from "../lib/check";
 import { FILM, SECTIONS, url } from "../lib/site";
 import "../styles/home.css";
+import "../styles/pegs.css";
 import "../styles/phone.css";
 import "../styles/ride.css";
 import "../styles/opening.css";
@@ -37,6 +39,7 @@ const name = `${PROFILE.firstNames} ${PROFILE.lastName}`;
   <header class="bar"><a class="logo" href="#home" aria-label={`${name}, home`}><Logo /></a><Sound /><button type="button" id="menu-button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 32 24" aria-hidden="true">{[4, 12, 20].map((y, i) => <g><path d={`M3 ${y}H${[31, 27, 21][i]}`} /><circle cx="3" cy={y} r="2.4" /></g>)}</svg></button></header>
   <nav class="menu" id="menu" aria-label="Sections" hidden>{SECTIONS.slice(1).map(([id, text]) => <a href={"#" + id}>{text}</a>)}</nav>
   <Header home />
+  <Pegs />
   <main class="film" id="film"><div class="cam"><div class="stage" id="stage">
     <Hero /><About /><div class="pin"><div class="pin-in"><Experience /></div></div><Skills />
     <div class="walk"><div class="pin"><div class="pin-in"><Projects /><Player /></div></div><Awards /></div>

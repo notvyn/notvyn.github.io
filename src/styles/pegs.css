@@ -1,0 +1,15 @@
+/* The home page's scrollbar on larger screens: a gold string, a peg for each section, and a brass ring where you are */
+.pegs { display: none; }
+.film-on { scrollbar-width: none; } html.film-on::-webkit-scrollbar { display: none; }
+.film-on .pegs { display: block; position: fixed; z-index: 44; right: 9px; top: 112px; bottom: 44px; width: 30px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pegs i { position: absolute; left: 14px; top: 0; width: 2px; height: 100%; border-radius: 1px; pointer-events: none; }
+.string-all { background: #d9a05255; box-shadow: 0 0 0 1px #0b060455; } .string-done { background: linear-gradient(#b9782c, #ffd79a); transform-origin: 0 0; }
+.pegs a { position: absolute; left: 0; width: 30px; height: 30px; margin-top: -15px; display: grid; place-items: center; text-decoration: none; }
+.pegs a::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #6b4a22; box-shadow: 0 0 0 2px #0b0604b0; transition: background .35s, transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+.pegs a.passed::before { background: #d9a052; } .pegs a.now::before { background: #ffe0ae; }
+.pegs span { position: absolute; right: 34px; padding: 3px 10px; border-radius: 4px; background: #0b0604c9; color: #e2c9a4; font: 600 15px/1.4 var(--sans); white-space: nowrap; opacity: 0; transform: translateX(8px); transition: opacity .35s, transform .35s cubic-bezier(.2, .8, .3, 1); pointer-events: none; }
+.pegs a.now span { color: #ffd79a; }
+.pegs.telling a.now span, .pegs:hover span, .pegs.held span { opacity: 1; transform: none; }
+.bead { position: absolute; left: 5px; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; border: 2.5px solid #f0c274; box-shadow: 0 0 0 1px #5e370c, 0 0 14px #ff9a3c66; transition: scale .25s cubic-bezier(.3, 1.5, .5, 1), box-shadow .25s, border-color .25s; }
+.pegs.held .bead { scale: 1.2; border-color: #fff1d0; box-shadow: 0 0 0 1px #5e370c, 0 0 22px #ffac62cc; }
+@media (hover: hover) { .pegs a:hover::before { transform: scale(1.45); background: #ffd79a; } .pegs a:hover span { color: #fff3dc; } .bead:hover { scale: 1.12; } }

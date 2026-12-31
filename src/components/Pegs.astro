@@ -1,0 +1,6 @@
+---
+/* The scrollbar of the home page on larger screens: a gold string with a peg for each section (scripts/pegs.ts).
+   It repeats the links at the top for the mouse, so the keyboard and screen readers skip it */
+import { SECTIONS } from "../lib/site";
+---
+<div class="pegs" aria-hidden="true"><i class="string-all"></i><i class="string-done"></i>{SECTIONS.map(([id, text]) => <a href={"#" + id} tabindex="-1"><span>{text}</span></a>)}<button type="button" class="bead" tabindex="-1"></button></div>

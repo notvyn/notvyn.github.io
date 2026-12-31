@@ -67,7 +67,7 @@ let pause = 110; addEventListener("wheel", (e) => { pause = Math.abs(e.deltaY) <
 const soon = () => { clearTimeout(quiet); quiet = window.setTimeout(settle, pause); };
 addEventListener("scroll", () => { const y = scrollY; if (way > 0 ? y > turned : y < turned) turned = y; else if (Math.abs(y - turned) > 5) { way = -way; turned = y; } soon(); }, { passive: true });   // a finger that trembles does not turn it round
 addEventListener("touchstart", () => { finger = true; }, { passive: true }); ["touchend", "touchcancel"].forEach((n) => addEventListener(n, (e) => { finger = !!(e as TouchEvent).touches.length; soon(); }, { passive: true }));
-addEventListener("pointerdown", (e) => { bar = e.pointerType === "mouse" && e.clientX >= root.clientWidth; }); ["wheel", "keydown", "pointermove"].forEach((n) => addEventListener(n, (e) => { if (bar && !(e as PointerEvent).buttons) { bar = false; soon(); } }, { passive: true }));   // the page is not moved while its scrollbar is in someone's hand
+addEventListener("pointerdown", (e) => { bar = e.pointerType === "mouse" && (e.clientX >= root.clientWidth || !!(e.target as Element).closest(".pegs")); }); ["wheel", "keydown", "pointermove"].forEach((n) => addEventListener(n, (e) => { if (bar && !(e as PointerEvent).buttons) { bar = false; soon(); } }, { passive: true }));   // the page is not moved while its scrollbar is in someone's hand
 
 /* ---- the shelf ---- */
 interface Shelf { front: { x: number; z: number; turn: number }; row: { x: number; turn: number }; gap: number; pull: number; lift: number }

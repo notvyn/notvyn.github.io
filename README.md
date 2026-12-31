@@ -41,7 +41,7 @@ To update the résumé, replace `public/resume.pdf` and keep the same file name.
 | `src/content.ts` | All the text, links and pictures |
 | `src/components` | One file for each section of the home page |
 | `src/pages` | The home page, `projects/[slug]` (one page for each project), `awards` (every award) and the "not found" page |
-| `src/scripts` | `film` (scrolling camera), `strings`, `records`, `opening`, `request` (the form), `sound`, `cursor`, `bar`, `ride` (the scroll scenes on phones), `touch` (what answers a finger), `passes` (turns a pass to its photo), `record` (the sleeve on a project page) |
+| `src/scripts` | `film` (scrolling camera), `strings`, `records`, `opening`, `request` (the form), `sound`, `cursor`, `bar`, `ride` (the scroll scenes on phones), `touch` (what answers a finger), `pegs` (the scrollbar with the section names), `passes` (turns a pass to its photo), `record` (the sleeve on a project page) |
 | `src/styles` | `base` (every page), `home`, `phone` (the home page on phones and tablets), `ride` (its scroll scenes), `awards`, `certificate`, `project`, `opening`, `request` |
 | `public` | Pictures, fonts and audio, used as they are |
 
