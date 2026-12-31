@@ -15,7 +15,7 @@ export const PROFILE: Profile = {
   email: "johncalvinsamson@gmail.com",
   formLink: "https://formspree.io/f/maejljqj",   // where the request form sends to. Empty ("") opens the visitor's email app instead
   resume: "/resume.pdf",   // the PDF in public. Replace that file to update it
-  logo: "d",       // "a" monogram, "b" note, "c" string, "d" cursor
+  logo: "e",       // "e" note, record and keys. The older ones: "a" monogram, "b" note, "c" string, "d" cursor
   opening: true,   // the opening animation (once per visit)
   cursor: true,    // the piano-key cursor (mouse users only)
 };

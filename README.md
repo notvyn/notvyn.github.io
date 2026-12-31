@@ -25,7 +25,7 @@ Almost everything is in **`src/content.ts`**. Your editor underlines typos and m
 | Show proof of an award | Fill in its `proof` in `AWARDS`: the `https://` address of a public post or news story, or a scan you put in a new `public/certificates` folder, such as `/certificates/predict-2026.webp`. Cover ID and student numbers first. The award becomes a link |
 | Change where requests are sent | `PROFILE.formLink` is your [Formspree](https://formspree.io) form. Leave it empty and the form opens the visitor's email app instead |
 | Add your résumé | Put the PDF in `public`, then write `"/resume.pdf"` in `PROFILE.resume` |
-| Change the logo | `PROFILE.logo`: `"a"` monogram, `"b"` note, `"c"` string, `"d"` cursor |
+| Change the logo | `PROFILE.logo`: `"e"` note, record and keys. Older ones: `"a"` monogram, `"b"` note, `"c"` string, `"d"` cursor. The ID passes have it in their pictures (`pass.webp`, `pass-back.webp`), so those need changing too |
 | Turn off the opening or the cursor | `PROFILE.opening` and `PROFILE.cursor` |
 | Change the music | Replace `public/audio/gymnopedie.mp3` |
 

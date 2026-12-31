@@ -6,8 +6,8 @@ import "../styles/base.css";
 interface Props { title: string; description: string; image?: string; opening?: boolean }
 const { title, description, image = "/share.jpg", opening = false } = Astro.props;
 const here = new URL(Astro.url.pathname, Astro.site), picture = new URL(url(image), Astro.site);
-const { art } = LOGOS[PROFILE.logo];
-const icon = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -152 352 352"><rect x="-36" y="-152" width="352" height="352" rx="70" fill="#170b06"/><g fill="#fff1d8">${art.replaceAll("var(--accent,#ffac62)", "#ffac62")}</g></svg>`);
+const { art, icon: tab = art, iconBox: [x, y, size] = [-36, -152, 352] } = LOGOS[PROFILE.logo];
+const icon = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${size} ${size}"><rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${size / 5}" fill="#170b06"/><g fill="#fff1d8" color="#fff1d8">${tab.replaceAll("var(--accent,#ffac62)", "#ffac62")}</g></svg>`);
 ---
 <!doctype html>
 <html lang="en">
