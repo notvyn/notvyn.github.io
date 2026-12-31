@@ -27,7 +27,7 @@ checkContent();
 const film = (FILM.end + PROJECTS.length * FILM.step + FILM.lights) * .82 + 1;   // how many screens the scroll is long
 const name = `${PROFILE.firstNames} ${PROFILE.lastName}`;
 ---
-<Base title={`${name}, full-stack developer`} description={`${name} builds web apps and games in the Philippines. See his projects, experience and skills.`} opening={PROFILE.opening}>
+<Base title={`${name} | Full-Stack Developer`} description={`${name} builds web apps and games in the Philippines. See his projects, experience and skills.`} opening={PROFILE.opening}>
   <script is:inline slot="head" define:vars={{ film }}>
     // Chooses the layout before the first paint, so nothing jumps. scripts/film.ts keeps it up to date with the same rules.
     (() => { const w = innerWidth, h = innerHeight, c = document.documentElement; const still = matchMedia("(prefers-reduced-motion: reduce)").matches; if (w < 900 || w / h < 1.15) { if (!still && w / h < .9 && h >= 440) c.classList.add("ride"); return; } const s = still ? w / 1440 : Math.min(w / 1440, h / 900); c.classList.add("staged", still ? "still-on" : "film-on"); c.style.setProperty("--s", s); c.style.setProperty("--bar", Math.max(.75, Math.min(1.15, s))); c.style.setProperty("--film", h * film + "px"); })();
