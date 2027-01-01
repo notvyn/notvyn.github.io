@@ -62,3 +62,22 @@ Every push to `main` now updates the site. A repository named `notvyn.github.io`
 - **Music:** Erik Satie, *Gymnopédie No. 1* (1888, public domain). Performed by computer from the [Mutopia Project](https://www.mutopiaproject.org) edition (CC0).
 - **Piano sound:** [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), mixed with added reverb. Keep this credit if you keep the music or the string sounds.
 - **Fonts:** Cormorant and Mulish, SIL Open Font License. The licences are in `public/fonts`.
+
+### Sound effects
+
+Every effect is a real recording, none are generated. A few stand in for something else: the piano lid is a wooden door, and the album and the envelope are paper. The clips were cut, faded and levelled for the site.
+
+| File | Recording | By | Licence |
+| --- | --- | --- | --- |
+| `string-1` to `string-6`, `open-low`, `open-chord` | Salamander Grand Piano | Alexander Holm | CC BY 3.0 |
+| `pass` | [Rattle Keys](https://freesound.org/s/348956/) | Agaxly | CC0 |
+| `cup` | [ceramicCups6](https://freesound.org/s/214188/) | kikuchiyo | CC0 |
+| `lid` | [Light Hollow Wooden Door Open Close](https://freesound.org/s/153558/) | SpliceSound | CC0 |
+| `tick` | [2X Clock Tick](https://freesound.org/s/372883/) | morganpurkis | CC0 |
+| `needle` | [Vinyl hiss](https://freesound.org/people/veezay/sounds/130393/), from the [Sonic Pi](https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples) samples, and the button press below | veezay | CC0, CC BY 4.0 |
+| `press` | [Button press](https://freesound.org/s/330258/) | a former Freesound user, in FoleySet | CC BY 4.0 |
+| `light` | [Light switch](https://freesound.org/s/438978/) | dnowik, in FoleySet | CC BY 4.0 |
+| `tear` | [Tearing paper](https://freesound.org/s/529217/) | Nox_Sound, in FoleySet | CC BY 4.0 |
+| `record`, `envelope` | [Paper rubbing](https://freesound.org/s/211246/) | Tomoyo Ichijouji, in FoleySet | CC BY 4.0 |
+
+[FoleySet](https://doi.org/10.5281/zenodo.20735877) is by Sunshiyu Wang and Alexander Lerch, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Most of the CC0 clips come from [FSD50K](https://doi.org/10.5281/zenodo.4060432) by Eduardo Fonseca, Xavier Favory, Jordi Pons, Frederic Font and Xavier Serra. Both were taken from [Rez SFX](https://github.com/RezAIT00/rezsfx). Keep these credits if you keep the sounds.

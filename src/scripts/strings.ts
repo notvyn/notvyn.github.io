@@ -8,7 +8,7 @@ export const Strings = (() => {
   const canvas = $<HTMLCanvasElement>(".skills canvas"), pen = canvas.getContext("2d")!, list = $(".strings"), rows = $$(".string"), pic = new Image();
   const SOURCE = [220, 314, 408, 502, 596, 690];
   const strip = rows.map((_, i) => SOURCE[Math.round(i * 5 / Math.max(1, rows.length - 1))]);
-  const amp = rows.map(() => 0), loud = rows.map(() => false);
+  const amp = rows.map(() => 0), loud = rows.map(() => 0);   // 1: the row glows, 2: the others also step back
   let ys: number[] = [], raf = 0, before = 0, w = 2000, h = 900, dpr = 1, gather = 0, drawn = rows.map(() => 1), staged = true;
 
   const scene = $(".skills"), hidden = () => scene.style.visibility === "hidden";
@@ -43,17 +43,21 @@ export const Strings = (() => {
   function ring(t: number) {
     const fade = Math.pow(.966, Math.min(6, (t - before || 16) / 16.7)); before = t; let live = false; const moved = amp.map((a) => a > 0);
     if (hidden()) amp.fill(0);   // nobody can see them, so stop at once
-    amp.forEach((a, i) => { amp[i] = a * fade; if (amp[i] < .15) amp[i] = 0; else live = true; const hit = loud[i] && amp[i] > 1.4; rows[i].classList.toggle("hit", hit); if (!hit) loud[i] = false; });
-    list.classList.toggle("ringing", loud.some(Boolean)); draw(t, staged ? undefined : moved);
+    amp.forEach((a, i) => { amp[i] = a * fade; if (amp[i] < .15) amp[i] = 0; else live = true; const hit = loud[i] > 0 && amp[i] > 1.4; rows[i].classList.toggle("hit", hit); if (!hit) loud[i] = 0; });
+    list.classList.toggle("ringing", loud.includes(2)); draw(t, staged ? undefined : moved);
     raf = live ? requestAnimationFrame(ring) : 0;
   }
   const tone = (i: number) => `string-${1 + Math.round(i * 5 / Math.max(1, rows.length - 1))}` as SoundName;
   /** light: brighten the row and sound the note. Scrolling only makes the strings tremble. */
   function strike(i: number, force = 13, light = true, sing = light) {
-    if (!rows[i] || hidden()) return; if (sing) play(tone(i), Math.min(1, force / 15), 110); loud[i] = loud[i] || light;
-    if (calm.matches) { rows.forEach((r, n) => r.classList.toggle("hit", n === i && light)); list.classList.toggle("ringing", light); setTimeout(() => { rows[i].classList.remove("hit"); list.classList.remove("ringing"); }, 1200); loud[i] = false; return; }
+    if (!rows[i] || hidden()) return; if (sing) play(tone(i), Math.min(1, force / 15), 110); if (light) loud[i] = 2;
+    if (calm.matches) { rows.forEach((r, n) => r.classList.toggle("hit", n === i && light)); list.classList.toggle("ringing", light); setTimeout(() => { rows[i].classList.remove("hit"); list.classList.remove("ringing"); }, 1200); loud[i] = 0; return; }
     amp[i] = Math.max(amp[i], Math.min(20, force)); if (!raf) { before = performance.now(); raf = requestAnimationFrame(ring); }
   }
+  /** the scroll plucks one string: it swings, glows and sounds, and the other rows stay easy to read */
+  function pluck(i: number, force = 11) { strike(i, force, false, true); if (rows[i] && !hidden()) loud[i] = Math.max(loud[i], 1); }
+  /** just the note, for phones */
+  const sing = (i: number, volume = .6) => play(tone(i), volume, 110);
   rows.forEach((r, i) => r.addEventListener("click", () => strike(i, 14)));
   let last: number | null = null;   // running the pointer across the strings strums them
   $(".skills").addEventListener("pointermove", (e) => {
@@ -69,5 +73,5 @@ export const Strings = (() => {
   }; });
   pic.onload = () => draw(0);
   new IntersectionObserver((seen, eye) => { if (seen.some((x) => x.isIntersecting)) { eye.disconnect(); pic.src = url("/scene/strings.webp"); } }, { rootMargin: "1200px" }).observe(canvas);
-  return { measure, strike, pose(g: number, d: number[]) { const same = g === gather && d.every((v, i) => v === drawn[i]); gather = g; drawn = d; if (!same && !raf) draw(0); } };
+  return { measure, strike, pluck, sing, pose(g: number, d: number[]) { const same = g === gather && d.every((v, i) => v === drawn[i]); gather = g; drawn = d; if (!same && !raf) draw(0); } };
 })();

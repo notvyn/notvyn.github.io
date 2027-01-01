@@ -309,8 +309,10 @@ html:not(.opening-on) .flicker { animation: lamp 8s linear infinite; }
 .film-on .film { height: var(--film); }
 .still-on .stage { zoom: var(--s); }
 .film-on .scene { position: absolute; left: 0; top: 0; overflow: visible; will-change: transform, opacity; }
-.film-on .walk { position: absolute; inset: 0; z-index: 5; } .film-on .awards { z-index: 5; transform-origin: 720px 658px; }
-.film-on .hero { z-index: 3; } .film-on .about { z-index: 2; } .film-on .experience { z-index: 6; } .film-on .skills { z-index: 3; } .film-on .contact { z-index: 7; }
+.film-on .walk { position: absolute; inset: 0; z-index: 5; } .film-on .awards { z-index: 4; }
+/* the dark that slides down off the wall when its lamps come on (--dark, scripts/film.ts) */
+.film-on .awards::after { content: ""; position: absolute; left: -1000px; top: calc(0px - var(--low, 0px)); z-index: 5; width: 3440px; height: 2600px; background: linear-gradient(#0b060400, #0b0604 460px); transform: translateY(var(--dark, 960px)); pointer-events: none; }
+.film-on .hero { z-index: 3; } .film-on .about { z-index: 2; } .film-on .experience { z-index: 6; } .film-on .skills { z-index: 5; } .film-on .contact { z-index: 7; }
 .film-on .player .wallpaper { display: none; }
 .still-on .player { position: relative; }
 .staged .awards .wallpaper { left: -1720px; }

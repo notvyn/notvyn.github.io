@@ -3,7 +3,7 @@
 import { url } from "../lib/site";
 import { $$, root } from "./dom";
 
-const NAMES = ["string-1", "string-2", "string-3", "string-4", "string-5", "string-6", "tick", "press", "needle", "record", "tear", "pass", "light", "open-low", "open-chord"] as const;
+const NAMES = ["string-1", "string-2", "string-3", "string-4", "string-5", "string-6", "tick", "press", "needle", "record", "tear", "pass", "light", "lid", "cup", "envelope", "open-low", "open-chord"] as const;
 export type SoundName = typeof NAMES[number];
 const MUSIC = .42, EFFECTS = .5;
 

@@ -18,7 +18,7 @@ let on = false, raf = 0, clock = 0, now = 0, w = 0, h = 0, tall = 0;   // h: the
 /* ---- 1. from the audience to the piano, over the keys, to the desk ---- */
 const view = $(".hero-view"), hall = $(".hall"), crowd = $(".crowd"), words = $(".hero-text"), cue = $(".cue");
 const K = 1600 / 560, got: boolean[] = [];   // K: how close the camera is where the flight starts, as in film.ts
-const reel: ImageBitmap[] = []; let asked = false, desk: ImageBitmap | null = null, screen: HTMLCanvasElement | null = null, fade: E | null = null, frame = -1;
+const reel: ImageBitmap[] = []; let asked = false, desk: ImageBitmap | null = null, screen: HTMLCanvasElement | null = null, fade: E | null = null, frame = -1, shot = 0;
 
 function fetchFlight() {
   if (asked) return; asked = true; const load = async () => {
@@ -32,7 +32,8 @@ const nearest = (f: number) => { for (let d = 0; d < FLIGHT; d++) { if (got[f - 
 
 function drawHero() {
   const t = now / h, z = ease(part(t, .03, .95)), k = Math.pow(K, z), e = (k - 1) / (K - 1), T = tall;
-  const seen = part(t, .8, .95), f = nearest(picture(part(t, .9, 1.95))), flying = f >= 0 && seen > 0;
+  const seen = part(t, .8, .95), at = picture(part(t, .9, 1.95)), f = nearest(at), flying = f >= 0 && seen > 0;
+  if (at - shot < 9) { if (shot < 17 && at >= 17) play("lid", .7, 900); if (shot < 28 && at >= 28) play("cup", .6, 900); } shot = at;   // the lid shuts, the cup is set down
   hall.style.transform = `translate(${mix(w / 2, w / 2 + T / 36, e) - w / 2 * k}px,${mix(.7022, .5, e) * T - .7022 * T * k}px) scale(${k})`;
   crowd.style.transform = `translateY(${T * .1 * e}px) scale(${1 + .9 * e})`; show(crowd, 1 - part(t, .5, .85));   // the front rows are closer, so they pass faster
   hall.style.visibility = flying && seen >= 1 ? "hidden" : "";
@@ -112,7 +113,7 @@ function drawRecord(p: number, box: E) {
 }
 
 /* 5. an envelope slides up, opens, and hands over the ticket. Then the stub comes loose */
-const contact = $(".contact"), ticket = $(".ticket"), stub = $(".stub"), envelope = [$(".envelope.back"), $(".envelope.front")], flap = $(".envelope.flap"), credit = $(".credit"), touch = $(".contact .heading"); let torn = false;
+const contact = $(".contact"), ticket = $(".ticket"), stub = $(".stub"), envelope = [$(".envelope.back"), $(".envelope.front")], flap = $(".envelope.flap"), credit = $(".credit"), touch = $(".contact .heading"); let torn = false, risen = false;
 function drawEnvelope(p: number) {
   const rise = ease(part(p, 0, .24)), unseal = ease(part(p, .25, .42)), out = ease(part(p, .42, .8)), leave = ease(part(p, .62, .86)), tear = ease(part(p, .88, 1)), size = envelope[0].offsetHeight, sunk = size * 1.15 * (1 - rise + leave), turn = unseal * 180;
   const inside = envelope[0].offsetTop + 16 - ticket.offsetTop;   // from its own place to just under the envelope's mouth
@@ -120,6 +121,7 @@ function drawEnvelope(p: number) {
   envelope.forEach((e) => { e.style.transform = `translateY(${sunk}px)`; }); flap.style.transform = `translateY(${sunk}px) perspective(900px) rotateX(${turn}deg)`; flap.style.zIndex = turn > 90 ? "1" : "4";
   show(ticket, p > 0 ? 1 : 0); ticket.style.transform = `translateY(${inside * (1 - out) + size * 1.15 * (1 - rise)}px) rotate(${-1.5 * out}deg)`;
   show(touch, part(p, .66, .84)); show(credit, part(p, .8, .92)); stub.style.transform = tear ? `translate(${3 * tear}px,${7 * tear}px) rotate(${2.5 * tear}deg)` : "";
+  if (p > .03 !== risen) { risen = !risen; if (risen) play("envelope", .7, 1400); }
   if (tear > .4 !== torn) { torn = !torn; if (torn) { play("tear", .8, 900); buzz(14); } }
 }
 

@@ -20,7 +20,8 @@ declare global { interface Window { jumpTo(t: number): void } }
   const passes = $$(".pass"), frames = $$(".certificate"), rows = $$(".string"), pen = $<HTMLCanvasElement>(".desk canvas").getContext("2d")!;
   let mode = "", unit = 1, pos = 0, extra = 0, cover = 1, wide = 1, low = 0, now = 0, want = 0, before = 0, frame = -1, reel: HTMLImageElement[] | null = null, clock = 0, shownHere = "";
 
-  let awake = 0, falling = false, fallen = 0;   // the disc on its way down: 0 in the sleeve, 1 on the platter
+  const spots = new Map<HTMLElement, [number, number]>();   // where the words of the skills stand
+  let shot = 0, awake = 0, falling = false, fallen = 0;   // the disc on its way down: 0 in the sleeve, 1 on the platter
   type E = HTMLElement;
   const clamp = (x: number) => Math.min(1, Math.max(0, x)), part = (a: number, b: number) => clamp((now - a) / (b - a)), ease = (x: number) => x * x * (3 - 2 * x), glide = (x: number) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, mix = (a: number, b: number, k: number) => a + (b - a) * k;
   const show = (e: E, o: number) => { e.style.opacity = String(o); e.style.visibility = o < .004 ? "hidden" : ""; };
@@ -36,12 +37,13 @@ declare global { interface Window { jumpTo(t: number): void } }
     const w = html.clientWidth, h = innerHeight, next = w < 900 || w / h < 1.15 ? "stack" : calm.matches ? "still" : "film";
     if (next !== mode) {
       mode = next; html.classList.toggle("staged", next !== "stack"); html.classList.toggle("film-on", next === "film"); html.classList.toggle("still-on", next === "still");
-      [...Object.values(view), ...Object.values(el), ...passes, ...frames, ...rows].forEach((e) => { for (const p of ["transform", "opacity", "visibility", "filter", "pointer-events", "--lit"]) e.style.removeProperty(p); });
+      [...Object.values(view), ...Object.values(el), ...passes, ...frames, ...rows].forEach((e) => { for (const p of ["transform", "transform-origin", "--dark", "opacity", "visibility", "filter", "pointer-events", "--lit"]) e.style.removeProperty(p); });
       Strings.pose(0, rows.map(() => 1)); place(current);
       if (next === "film" && !reel) { const load = () => { reel = Array.from({ length: FLIGHT }, () => { const m = new Image(); m.decoding = "async"; return m; }); void fetchFlight(reel); }; document.readyState === "complete" ? load() : addEventListener("load", load, { once: true }); }
       frame = -1;
     }
     if (mode === "film") { const s = Math.min(w / 1440, h / 900); cover = Math.max(1, w / s / 1440, h / s / 900); wide = Math.max(1, w / s / 2160, h / s / 900); low = Math.round((h / s - 900) / 2); html.style.setProperty("--low", low + "px"); html.style.setProperty("--s", String(s)); html.style.setProperty("--bar", String(Math.max(.75, Math.min(1.15, s)))); unit = h * .82; extra = steps() * STEP; html.style.setProperty("--film", (END + extra + LIGHTS) * unit + h + "px"); setPegs(SECTIONS.map(([id]) => film.offsetTop + scrollOf(STOP[id]) * unit), (END + extra + LIGHTS) * unit); }
+    if (mode === "film") [el.skillTitle, el.skillFilters, ...rows].forEach((e) => spots.set(e, [e.offsetLeft, e.offsetTop]));
     if (mode === "still") { html.style.setProperty("--s", String(w / 1440)); html.style.setProperty("--bar", String(Math.max(.75, Math.min(1.15, w / 1440)))); }
     if (mode !== "stack") rows.forEach((r) => { const t = $(".tools", r); t.style.zoom = ""; if (t.scrollWidth > 1010) t.style.zoom = String(1010 / t.scrollWidth); }); else rows.forEach((r) => { $(".tools", r).style.zoom = ""; });
     if (!document.activeElement?.matches("input, textarea")) ride(mode === "stack" && !calm.matches && w / h < .9 && h >= 440); Strings.measure(); wake();   // a keyboard sliding up is not a new screen
@@ -64,18 +66,20 @@ declare global { interface Window { jumpTo(t: number): void } }
   const swings = [...passes, ...frames].map((e, i) => { const p = i < passes.length; return { e, p, n: p ? i : i - passes.length, a: 0, v: 0, k: p ? 46 + i * 7 : 90 + (i % 3) * 14, g: p ? 1 : .22 }; });
   swings.forEach((o) => o.e.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse" || mode !== "film") return; o.v += (e.movementX < 0 ? 1 : -1) * (o.p ? 46 : 16); wake(); if (o.p) play("pass", .45, 250); }));   // brushing past sets them swinging
   const SMALL = { x: 317.5, y: 716.8, w: .999, h: .37, scale: 1.56 }, BIG = { x: 350, y: 690.4 };   // the middle of the record on the shelf and close up. It is the same turntable, scale times larger
+  const RAIL = 94;   // how high the rail over the certificate hangs
   const K = 1600 / 560, C = [720, 632];   // the stage picture was taken from the spot where the flight starts, so zooming to this point joins the two
 
   function draw(dt: number) {
-    const speed = now - before, past = (t: number) => before < t && now >= t;
-    if (Math.abs(speed) < .4) { if (past(9.2)) play("pass", .7, 900); if (past(16.2)) play("record", .8, 900); if (past(16.95)) play("press", .8, 900); if (past(18)) play("tear", .9, 900); }
+    const speed = now - before, was = before, past = (t: number) => was < t && now >= t, crossed = (t: number) => was < t !== now < t;
+    if (Math.abs(speed) < .4) { if (past(9.2)) play("pass", .7, 900); if (past(13.5)) play("light", .7, 900); if (past(16.2)) play("envelope", .8, 1400); if (past(16.95)) play("press", .8, 900); if (past(18)) play("tear", .9, 900); }
     before = now;
     /* 1. from the audience to the piano */
     const z = ease(part(.12, 1.7)), k = Math.pow(K, z), e = (k - 1) / (K - 1), m = mix(wide, cover, e), t = part(.05, .75);
     el.hero.style.transform = `translate(${720 + (mix(C[0], 720, e) - 720 - C[0] * k) * m}px,${450 + (mix(C[1], 450, e) - 450 - C[1] * k) * m}px) scale(${k * m})`; el.crowd.style.transform = `translateY(${60 * e}px) scale(${1 + .8 * e})`;   // the front rows are closer, so they pass faster
     el.title.style.transform = `translateY(${-170 * ease(t)}px) scale(${1 + .25 * t})`; show(el.title, 1 - ease(clamp(t * 1.25))); show(view.home, 1 - part(1.72, 1.8));
     /* 2. the flight over the piano, then the desk */
-    const f = nearest(picture(part(1.76, 3))); if (reel && f >= 0 && f !== frame) { pen.drawImage(reel[f], 0, 0, 1280, 720); frame = f; }
+    const at = picture(part(1.76, 3)), f = nearest(at); if (Math.abs(speed) < .4) { if (shot < 17 && at >= 17) play("lid", .7, 900); if (shot < 28 && at >= 28) play("cup", .6, 900); } shot = at;   // the lid shuts, the cup is set down
+     if (reel && f >= 0 && f !== frame) { pen.drawImage(reel[f], 0, 0, 1280, 720); frame = f; }
     show(el.still, reel && frame >= 0 ? part(2.96, 3.1) : 1); show(el.veil, part(2.5, 3)); const s = ease(part(2.72, 3.12)); show(el.say, s); el.say.style.transform = `translateX(${(s - 1) * 60}px)`;
     /* 3. the wall with the shelf rises from below, the way the page is moving, and the records slide along it */
     const up = glide(part(3.7, 4.85)); zoom(el.desk, 1 + .1 * up); view.about.style.transform = `translateY(${-up * 980}px)`; show(view.about, up >= 1 ? 0 : ease(part(1.35, 1.66)));
@@ -108,15 +112,21 @@ declare global { interface Window { jumpTo(t: number): void } }
       const g = Math.pow(go, 1.5), side = o.n - mid, centre = Math.abs(side) < .5;
       o.e.style.transform = `translate(${(centre ? 60 : Math.sign(side) * 980) * g}px,${(centre ? -1150 : -120) * g}px) scale(${1 + 1.5 * g}) rotate(${o.a.toFixed(2)}deg)`; o.e.style.opacity = "" + (1 - clamp((go - (centre ? .34 : .5)) * 4));
     });
-    /* 6. the strings: drawn out as you arrive, gathered into the rail over the certificate as you leave */
-    const out = ease(part(12.95, 14)), words = ease(part(10.85, 11.65)) * (1 - clamp(out * 2.6));
-    show(view.skills, go > .25 && now < 14.1 ? clamp((go - .25) * 3) * (1 - part(13.88, 14.1)) : 0); el.glow.style.opacity = "" + (1 - out); el.skillTitle.style.opacity = el.skillFilters.style.opacity = "" + words;
-    rows.forEach((r, i) => { const q = ease(part(11.1 + i * .07, 11.55 + i * .07)); r.style.opacity = "" + q * (1 - clamp(out * 2.6)); r.style.transform = `translateX(${(1 - q) * 120}px)`; });
+    /* 6. the strings: drawn out as you arrive and plucked one by one as you scroll. Then the camera pulls back from them:
+       everything shrinks towards the rail over the certificate, until the six strings are that rail */
+    const out = ease(part(12.95, 13.9)), far = 1 - out, left = 1 - ease(clamp(out * 1.7)), words = ease(part(10.85, 11.65)) * left;
+    const pull = (e: E, side = 0) => { const [x, y] = spots.get(e)!; e.style.transformOrigin = `${720 - x}px ${RAIL - y}px`; e.style.transform = `translateX(${side}px) scale(${far})`; };
+    pull(el.skillTitle); pull(el.skillFilters);
+    show(view.skills, go > .25 && now < 14.3 ? clamp((go - .25) * 3) * (1 - part(14, 14.3)) : 0); el.glow.style.opacity = "" + (1 - clamp(out * 1.3)); el.skillTitle.style.opacity = el.skillFilters.style.opacity = "" + words;
+    rows.forEach((r, i) => { const q = ease(part(11.1 + i * .07, 11.55 + i * .07)); r.style.opacity = "" + q * left; pull(r, (1 - q) * 120); });
     Strings.pose(out, rows.map((_, i) => .02 + .98 * ease(part(10.8 + i * .06, 11.4 + i * .06))));
-    if (go > .3 && out < .4 && Math.abs(speed) > .012) rows.forEach((_, i) => Strings.strike(i, Math.min(9, Math.abs(speed) * 160), false));
+    const pace = Math.abs(speed)
+    if (go > .3 && pace < .16) for (const start of [11.62, 12.35]) rows.forEach((_, i) => { if (crossed(start + i * .09)) Strings.pluck(i, 9 + Math.min(6, pace * 120)); });
+    if (out > 0 && out < 1 && pace > .012) rows.forEach((_, i) => Strings.strike(i, Math.min(5, pace * 90) * far, false));   // they hum while they draw together
     /* 7. the awards */
-    const arrive = ease(part(13.4, 14.05)), dive = ease(part(15.1, 16.2));
-    view.awards.style.transform = `scale(${mix(1.1, 1, arrive) + 2.6 * dive})`; show(view.awards, arrive * (1 - clamp((dive - .42) * 2.4)));
+    const settle = ease(part(13.4, 14.35)), dive = ease(part(15.1, 16.2));   // the lamps on the rail come on, and their light runs down the wall
+    view.awards.style.transformOrigin = dive > 0 ? "720px 658px" : `720px ${RAIL}px`; view.awards.style.transform = `scale(${mix(1.18, 1, settle) + 2.6 * dive})`; show(view.awards, now > 13.4 ? 1 - clamp((dive - .42) * 2.4) : 0);
+    view.awards.style.setProperty("--dark", mix(-460, 960, ease(part(13.38, 14.3))).toFixed(1) + "px"); if (past(13.9)) swings.forEach((o) => { if (!o.p) o.v += 7; });
     /* the light over the certificate comes up, and stays on until the ticket */
     frames[0].style.setProperty("--lit", ease(clamp((pos - extra - WALL) / LIGHTS / .6)).toFixed(3));
     /* 8. through the wall into the hall, where the ticket is handed over: a sealed envelope slides up from behind the piano,
@@ -133,7 +143,7 @@ declare global { interface Window { jumpTo(t: number): void } }
     show(el.ticket, rise > 0 ? 1 : 0); el.ticket.style.transform = `translate(${-32 * tear}px,${580 * (1 - rise) + 36 * (1 - leave) - 34 * Math.sin(Math.PI * clamp(leave * 1.02))}px)`;
     el.stub.style.transform = `translate(${30 * tear}px,0) rotate(${6 * tear}deg)`; show(el.touch, part(17.5, 17.85)); show(el.credit, part(17.9, 18.25));
     /* only the section in view can be clicked */
-    const on: Record<Place, boolean> = { home: now < .8, about: now > 2.6 && now < 4, projects: now > 4.7 && now < 6.5, player: now > 6.9 && now < 9, experience: now > 9.3 && now < 10.7, skills: now > 11.3 && now < 13.1, awards: now > 13.9 && now < 15.2, contact: now > 17.5 };
+    const on: Record<Place, boolean> = { home: now < .8, about: now > 2.6 && now < 4, projects: now > 4.7 && now < 6.5, player: now > 6.9 && now < 9, experience: now > 9.3 && now < 10.7, skills: now > 11.3 && now < 13.1, awards: now > 14.2 && now < 15.2, contact: now > 17.5 };
     for (const id of Object.keys(on) as Place[]) view[id].style.pointerEvents = on[id] ? "" : "none";
     const here = now < 1.6 ? "home" : now < 4.3 ? "about" : now < 9.2 ? "projects" : now < 11 ? "experience" : now < 13.5 ? "skills" : now < 15.7 ? "awards" : "contact";
     if (here !== shownHere) { shownHere = here; tell(here); $$<HTMLAnchorElement>(".site nav a").forEach((a) => a.toggleAttribute("aria-current", a.hash === "#" + here)); }

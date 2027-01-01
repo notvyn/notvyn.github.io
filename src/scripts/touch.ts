@@ -4,6 +4,7 @@ import { url } from "../lib/site";
 import { $, $$, buzz, calm, staged } from "./dom";
 import { coverOf, covers, current, frontBox } from "./records";
 import { play } from "./sound";
+import { Strings } from "./strings";
 
 const lively = () => !staged() && !calm.matches;
 
@@ -34,8 +35,8 @@ row.addEventListener("scroll", () => { const by = row.scrollLeft - was; was = ro
 swings.forEach((o) => o.e.addEventListener("click", (e) => { if (!lively()) return; const b = o.e.getBoundingClientRect(); o.v += e.clientX < b.left + b.width / 2 ? -62 : 62; play("pass", .7); buzz(); push(); }));
 new IntersectionObserver((seen) => { if (seen[0].isIntersecting && lively()) { swings.forEach((o, i) => { o.v += i % 2 ? -34 : 34; }); push(); } }, { threshold: .5 }).observe(row);
 
-/* ---- the skills tremble as they pass the middle of the screen. A tap strikes the real string (strings.ts), which is heavier to draw ---- */
-const line = new IntersectionObserver((seen) => seen.forEach((s) => { if (s.isIntersecting && lively()) $(".tools", s.target).animate([{ translate: "0 0" }, { translate: "0 4px" }, { translate: "0 -3px" }, { translate: "0 2px" }, { translate: "0 -1px" }, { translate: "0 0" }], { duration: 520, easing: "ease-out" }); }), { rootMargin: "-55% 0px -44% 0px" });
+/* ---- the skills tremble and sound their note as they pass the middle of the screen. A tap strikes the real string (strings.ts), which is heavier to draw ---- */
+const line = new IntersectionObserver((seen) => seen.forEach((s) => { if (s.isIntersecting && lively()) { Strings.sing($$(".string").indexOf(s.target as HTMLElement)); s.target.classList.add("hit"); setTimeout(() => s.target.classList.remove("hit"), 420); $(".tools", s.target).animate([{ translate: "0 0" }, { translate: "0 4px" }, { translate: "0 -3px" }, { translate: "0 2px" }, { translate: "0 -1px" }, { translate: "0 0" }], { duration: 520, easing: "ease-out" }); } }), { rootMargin: "-55% 0px -44% 0px" });
 $$(".string").forEach((s) => { line.observe(s); s.addEventListener("click", () => { if (!staged()) buzz(); }); });
 
 /* ---- the next record leaves its sleeve and lands on the turntable below ---- */
