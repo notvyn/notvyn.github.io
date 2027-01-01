@@ -22,7 +22,7 @@ export const PROFILE: Profile = {
 
 /* One entry is one backstage pass. Four fit across the rail. */
 export const EXPERIENCE: Role[] = [
-  { role: "Co-founder", group: "Camyx Solutions", text: "Six of us build websites and booking systems for small businesses in Batangas. I manage projects, from requirements to handover.",
+  { role: "Co-founder", group: "Camyx Solutions", text: "Five of us build websites and booking systems for small businesses in Batangas. I manage projects, from requirements to handover.",
     photo: { src: "", caption: "" } },
   { role: "Student intern", group: "GoCrayons Digital Inc.", text: "My work immersion. I built my first game and learned the fundamentals of game development from senior developers.",
     photo: { src: "", caption: "" } },
@@ -38,7 +38,7 @@ export const SKILLS: SkillGroup[] = [
   { group: "Front end", items: [["React", "siklo"], ["React Native", "aerosense"], ["HTML and CSS", "kaagap", "komsy3"]] },
   { group: "Back end", items: [["Flask", "komsy3"], ["Cloudflare", "parol-studio"], ["PythonAnywhere", "komsy3"]] },
   { group: "Data", items: [["SQLAlchemy", "komsy3"], ["SQLite", "komsy3"], ["Dexie.js", "siklo"]] },
-  { group: "Games and 3D", items: [["LibGDX", "roll-of-fate"], ["Godot", "dodge-bonnie"], ["Unity", "arlearn"], ["Three.js", "parol-studio"]] },
+  { group: "Games", items: [["LibGDX", "roll-of-fate"], ["Godot", "dodge-bonnie"], ["Unity", "arlearn"]] },
   { group: "Tools", items: [["Git", "roll-of-fate", "parol-studio", "aerosense", "kaagap", "carthub"], ["Vitest", "siklo"]] }
 ];
 
