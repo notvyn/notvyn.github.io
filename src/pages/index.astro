@@ -16,7 +16,7 @@ import Contact from "../components/Contact.astro";
 import Request from "../components/Request.astro";
 import { PROFILE, PROJECTS } from "../content";
 import { checkContent } from "../lib/check";
-import { FILM, SECTIONS, url } from "../lib/site";
+import { FILM, MENU, url } from "../lib/site";
 import "../styles/home.css";
 import "../styles/pegs.css";
 import "../styles/phone.css";
@@ -37,12 +37,13 @@ const name = `${PROFILE.firstNames} ${PROFILE.lastName}`;
   {PROFILE.opening && <Opening />}
   <a class="skip" href="#projects">Skip to projects</a>
   <header class="bar"><a class="logo" href="#home" aria-label={`${name}, home`}><Logo /></a><Sound /><button type="button" id="menu-button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 32 24" aria-hidden="true">{[4, 12, 20].map((y, i) => <g><path d={`M3 ${y}H${[31, 27, 21][i]}`} /><circle cx="3" cy={y} r="2.4" /></g>)}</svg></button></header>
-  <nav class="menu" id="menu" aria-label="Sections" hidden>{SECTIONS.slice(1).map(([id, text]) => <a href={"#" + id}>{text}</a>)}</nav>
+  <nav class="menu" id="menu" aria-label="Sections" hidden>{MENU.map(([id, text]) => <a href={"#" + id}>{text}</a>)}{PROFILE.resume && <a href={url(PROFILE.resume)} target="_blank" rel="noopener">Résumé</a>}</nav>
   <Header home />
   <Pegs />
   <main class="film" id="film"><div class="cam"><div class="stage" id="stage">
-    <Hero /><About /><div class="pin"><div class="pin-in"><Experience /></div></div><Skills />
-    <div class="walk"><div class="pin"><div class="pin-in"><Projects /><Player /></div></div><Awards /></div>
+    <Hero /><About />
+    <div class="walk"><div class="pin"><div class="pin-in"><Projects /><Player /></div></div></div>
+    <div class="pin"><div class="pin-in"><Experience /></div></div><Skills /><Awards />
     <div class="pin"><div class="pin-in"><Contact /></div></div>
   </div></div></main>
   <Request />

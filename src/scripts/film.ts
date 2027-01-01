@@ -13,7 +13,7 @@ declare global { interface Window { jumpTo(t: number): void } }
 
 {
   const film = $("#film");
-  const END = FILM.end, SHELF = FILM.shelf, STEP = FILM.step, WALL = FILM.wall, LIGHTS = FILM.lights, STOP = { home: 0, about: 3.35, experience: 5.3, skills: 7.3, projects: SHELF, player: 12.1, awards: WALL, contact: 18.4 };
+  const END = FILM.end, SHELF = FILM.shelf, STEP = FILM.step, WALL = FILM.wall, LIGHTS = FILM.lights, STOP = { home: 0, about: 3.35, projects: SHELF, player: 7.7, experience: 10.1, skills: 12.1, awards: WALL, contact: 18.4 };
   type Place = keyof typeof STOP;
   const view = Object.fromEntries(Object.keys(STOP).map((id) => [id, $("#" + id)])) as Record<Place, HTMLElement>;
   const el = { hero: $(".hero-view"), crowd: $(".crowd"), title: $(".title"), desk: $(".desk"), still: $(".desk img"), veil: $(".veil"), say: $(".say"), rail: $(".rail"), expTitle: $(".experience .heading"), skillTitle: $(".skills .heading"), skillFilters: $(".skills .filters"), glow: $(".glow"), walk: $(".walk"), wall: $(".projects .wallpaper"), shelf: $(".shelf-layer"), rack: $(".rack"), pick: $(".pick-text"), fly: $(".fly"), flyLabel: $(".fly-label"), peg: $(".peg"), dusk: $(".dusk"), deck: $(".deck-layer"), lid: $(".lid"), label: $(".label"), playText: $(".play-text"), change: $(".change"), hall: $(".hall-view"), touch: $(".contact .heading"), ticket: $(".ticket"), stub: $(".stub"), hallFront: $(".hall-front"), restBack: $(".rest-back"), envBack: $(".envelope.back"), envFront: $(".envelope.front"), flap: $(".envelope.flap"), credit: $(".credit") };
@@ -50,10 +50,10 @@ declare global { interface Window { jumpTo(t: number): void } }
   /* the film stands still at the shelf for as long as it takes to scroll through the records, and at the awards while they light up:
      pos is where the scroll is, now is the moment of the film that belongs to it */
   const moment = (at: number) => { if (at <= SHELF) return at; const t = Math.max(SHELF, at - extra); return t <= WALL ? t : Math.max(WALL, t - LIGHTS); }, scrollOf = (t: number) => t + (t > SHELF ? extra : 0) + (t > WALL ? LIGHTS : 0);
-  const go = (at: number, smooth = false) => { if (!smooth) { pos = want = at; now = before = moment(at); fallen = now > 10.43 ? 1 : 0; wake(); } scrollTo({ top: film.offsetTop + at * unit, behavior: smooth ? "smooth" : "instant" }); };
+  const go = (at: number, smooth = false) => { if (!smooth) { pos = want = at; now = before = moment(at); fallen = now > 6.03 ? 1 : 0; wake(); } scrollTo({ top: film.offsetTop + at * unit, behavior: smooth ? "smooth" : "instant" }); };
   const steps = () => $$(".lp:not([hidden])").length - 1;   // the last album is the visitor's own
   function browse() {
-    covers.playing = now > 10.38; run();
+    covers.playing = now > 5.98; run();
   }
   covers.rail = () => { if (mode === "stack") return rideRail(); const n = steps(); return mode === "film" && n ? { top: film.offsetTop + SHELF * unit, each: STEP * unit, n } : null; };
   covers.picked = (i, sorted) => {
@@ -68,7 +68,7 @@ declare global { interface Window { jumpTo(t: number): void } }
 
   function draw(dt: number) {
     const speed = now - before, past = (t: number) => before < t && now >= t;
-    if (Math.abs(speed) < .4) { if (past(4.35)) play("pass", .7, 900); if (past(16.2)) play("record", .8, 900); if (past(16.95)) play("press", .8, 900); if (past(18)) play("tear", .9, 900); }
+    if (Math.abs(speed) < .4) { if (past(9.2)) play("pass", .7, 900); if (past(16.2)) play("record", .8, 900); if (past(16.95)) play("press", .8, 900); if (past(18)) play("tear", .9, 900); }
     before = now;
     /* 1. from the audience to the piano */
     const z = ease(part(.12, 1.7)), k = Math.pow(K, z), e = (k - 1) / (K - 1), m = mix(wide, cover, e), t = part(.05, .75);
@@ -77,9 +77,26 @@ declare global { interface Window { jumpTo(t: number): void } }
     /* 2. the flight over the piano, then the desk */
     const f = nearest(picture(part(1.76, 3))); if (reel && f >= 0 && f !== frame) { pen.drawImage(reel[f], 0, 0, 1280, 720); frame = f; }
     show(el.still, reel && frame >= 0 ? part(2.96, 3.1) : 1); show(el.veil, part(2.5, 3)); const s = ease(part(2.72, 3.12)); show(el.say, s); el.say.style.transform = `translateX(${(s - 1) * 60}px)`;
-    /* 3. the backstage rail rises from below, the way the page is moving */
+    /* 3. the wall with the shelf rises from below, the way the page is moving, and the records slide along it */
     const up = glide(part(3.7, 4.85)); zoom(el.desk, 1 + .1 * up); view.about.style.transform = `translateY(${-up * 980}px)`; show(view.about, up >= 1 ? 0 : ease(part(1.35, 1.66)));
-    const go = ease(part(5.75, 6.75)); view.experience.style.transform = `translateY(${(1 - up) * 980}px)`; show(view.experience, up > 0 && go < 1 ? 1 : 0);
+    const p = part(6, 7.35), pan = glide(part(8.6, 9.8)), back = ease(part(8.6, 9.5));
+    el.walk.style.transform = `translateY(${(1 - up) * 980}px)`; el.walk.style.setProperty("--roof", (1 - ease(clamp((up - .6) / .4))).toFixed(3)); show(el.walk, up > 0 && pan < 1 ? 1 : 0);
+    el.rack.classList.toggle("tucked", now < 5); el.rack.style.transform = `translateX(${(1 - ease(part(4.2, 4.95))) * 260}px)`;
+    /* 4. the disc drops onto the turntable, the camera moves in, the lid opens on the project */
+    const push = ease(clamp((p - .34) / .44)), swap = ease(clamp((p - .5) / .2)), grow = mix(1, SMALL.scale, push), cx = mix(SMALL.x, BIG.x, push), cy = mix(SMALL.y, BIG.y, push);
+    el.wall.style.transformOrigin = `${BIG.x + 280}px ${BIG.y}px`; el.wall.style.transform = `scale(${1 + .25 * push * (1 - back)})`; el.wall.style.filter = push > 0 && back < 1 ? `brightness(${1 - .58 * push * (1 - back)})` : "";
+    el.shelf.style.transform = `translate(${cx - SMALL.x * grow}px,${cy - SMALL.y * grow}px) scale(${grow})`; show(el.shelf, 1 - swap); show(el.pick, (1 - clamp(p * 5)) * ease(part(4.85, 5.2)));
+    /* once it leaves the sleeve it falls by itself, so it never hangs in the air when scrolling pauses */
+    const down = p > .02; falling = fallen !== (down ? 1 : 0); const landed = fallen; fallen = Math.max(clamp(fallen + (down ? dt : -dt) / .62), clamp((p - .3) / .15)); if (landed < .9 && fallen >= .9 && down) play("needle", 1, 900);
+    const fall = fallen, drop = ease(clamp(fall * 1.15)), gravity = fall < .82 ? (fall / .82) ** 2 : 1 - .045 * Math.sin(Math.PI * (fall - .82) / .18), flying = fallen > 0 && swap < 1; el.rack.classList.toggle("lifted", fallen > 0); el.fly.style.visibility = flying ? "visible" : "hidden"; el.fly.style.opacity = "1";
+    if (flying) { const x = mix(453, SMALL.x, drop), y = mix(334, SMALL.y, gravity); el.fly.style.transform = `translate(${cx + (x - SMALL.x) * grow}px,${cy + (y - SMALL.y) * grow}px) scale(${mix(.92, SMALL.w, drop) * grow},${mix(1, SMALL.h, drop) * grow}) rotate(${60 + 80 * drop}deg)`; el.flyLabel.style.opacity = "1"; }
+    show(el.peg, fallen >= .98 && swap < 1 ? 1 : 0); el.peg.style.transform = `translate(${cx}px,${cy}px) scale(${grow})`;
+    const shrink = grow / SMALL.scale; el.deck.style.transform = `translate(${cx - BIG.x * shrink}px,${cy - BIG.y * shrink}px) scale(${shrink})`; show(view.player, pan < 1 ? swap : 0); el.dusk.style.opacity = "" + swap * (1 - pan);
+    const open = ease(clamp((p - .6) / .34)); el.lid.style.transform = open < 1 ? `perspective(2400px) rotateX(${(open - 1) * 88}deg)` : ""; show(el.lid, clamp(open * 6));
+    const talk = ease(clamp((p - .8) / .2)) * (1 - clamp(pan * 4)); show(el.playText, talk); show(el.change, talk); el.playText.style.transform = el.change.style.transform = `translateX(${(1 - talk) * 50}px)`;
+    /* 5. along the wall to the backstage rail, then between the passes */
+    view.projects.style.transform = view.player.style.transform = `translateX(${-1440 * pan}px)`;
+    const go = ease(part(10.55, 11.55)); view.experience.style.transform = `translateX(${1760 * (1 - pan)}px)`; show(view.experience, pan > 0 && go < 1 ? 1 : 0);   // it starts further off than the player is wide, so it never covers the text
     el.rail.style.transform = `scale(${1 + 1.1 * go})`; el.rail.style.opacity = "" + (1 - clamp(go * 1.7)); show(el.expTitle, 1 - clamp(go * 4));
     /* the passes and the certificate hang and swing with the movement of the camera */
     const mid = (passes.length - 1) / 2;
@@ -91,32 +108,18 @@ declare global { interface Window { jumpTo(t: number): void } }
       const g = Math.pow(go, 1.5), side = o.n - mid, centre = Math.abs(side) < .5;
       o.e.style.transform = `translate(${(centre ? 60 : Math.sign(side) * 980) * g}px,${(centre ? -1150 : -120) * g}px) scale(${1 + 1.5 * g}) rotate(${o.a.toFixed(2)}deg)`; o.e.style.opacity = "" + (1 - clamp((go - (centre ? .34 : .5)) * 4));
     });
-    /* 4. the strings: drawn out as you arrive, gathered into the edge of the shelf as you leave */
-    const out = ease(part(8.15, 9.2)), words = ease(part(6.05, 6.85)) * (1 - clamp(out * 2.6));
-    show(view.skills, go > .25 && now < 9.3 ? clamp((go - .25) * 3) * (1 - part(9.08, 9.3)) : 0); el.glow.style.opacity = "" + (1 - out); el.skillTitle.style.opacity = el.skillFilters.style.opacity = "" + words;
-    rows.forEach((r, i) => { const q = ease(part(6.3 + i * .07, 6.75 + i * .07)); r.style.opacity = "" + q * (1 - clamp(out * 2.6)); r.style.transform = `translateX(${(1 - q) * 120}px)`; });
-    Strings.pose(out, rows.map((_, i) => .02 + .98 * ease(part(6 + i * .06, 6.6 + i * .06))));
+    /* 6. the strings: drawn out as you arrive, gathered into the rail over the certificate as you leave */
+    const out = ease(part(12.95, 14)), words = ease(part(10.85, 11.65)) * (1 - clamp(out * 2.6));
+    show(view.skills, go > .25 && now < 14.1 ? clamp((go - .25) * 3) * (1 - part(13.88, 14.1)) : 0); el.glow.style.opacity = "" + (1 - out); el.skillTitle.style.opacity = el.skillFilters.style.opacity = "" + words;
+    rows.forEach((r, i) => { const q = ease(part(11.1 + i * .07, 11.55 + i * .07)); r.style.opacity = "" + q * (1 - clamp(out * 2.6)); r.style.transform = `translateX(${(1 - q) * 120}px)`; });
+    Strings.pose(out, rows.map((_, i) => .02 + .98 * ease(part(10.8 + i * .06, 11.4 + i * .06))));
     if (go > .3 && out < .4 && Math.abs(speed) > .012) rows.forEach((_, i) => Strings.strike(i, Math.min(9, Math.abs(speed) * 160), false));
-    /* 5. the shelf */
-    const arrive = ease(part(8.6, 9.25)), p = part(10.4, 11.75), pan = glide(part(13, 14.2)), dive = ease(part(15.1, 16.2)), back = ease(part(13, 13.9));
-    el.walk.style.transform = `scale(${mix(1.1, 1, arrive) + 2.6 * dive})`; show(el.walk, arrive * (1 - clamp((dive - .42) * 2.4)));
-    el.rack.classList.toggle("tucked", now < 9.35); el.rack.style.transform = `translateX(${(1 - ease(part(8.7, 9.3))) * 260}px)`;
-    view.projects.style.transform = view.player.style.transform = `translateX(${-1440 * pan}px)`; view.awards.style.transform = `translateX(${1440 * (1 - pan)}px)`; view.awards.style.visibility = pan > 0 ? "" : "hidden";
+    /* 7. the awards */
+    const arrive = ease(part(13.4, 14.05)), dive = ease(part(15.1, 16.2));
+    view.awards.style.transform = `scale(${mix(1.1, 1, arrive) + 2.6 * dive})`; show(view.awards, arrive * (1 - clamp((dive - .42) * 2.4)));
     /* the light over the certificate comes up, and stays on until the ticket */
     frames[0].style.setProperty("--lit", ease(clamp((pos - extra - WALL) / LIGHTS / .6)).toFixed(3));
-    /* 6. the disc drops onto the turntable, the camera moves in, the lid opens on the project */
-    const push = ease(clamp((p - .34) / .44)), swap = ease(clamp((p - .5) / .2)), grow = mix(1, SMALL.scale, push), cx = mix(SMALL.x, BIG.x, push), cy = mix(SMALL.y, BIG.y, push);
-    el.wall.style.transformOrigin = `${BIG.x + 280}px ${BIG.y}px`; el.wall.style.transform = `scale(${1 + .25 * push * (1 - back)})`; el.wall.style.filter = push > 0 && back < 1 ? `brightness(${1 - .58 * push * (1 - back)})` : "";
-    el.shelf.style.transform = `translate(${cx - SMALL.x * grow}px,${cy - SMALL.y * grow}px) scale(${grow})`; show(el.shelf, 1 - swap); show(el.pick, (1 - clamp(p * 5)) * ease(part(9.2, 9.6)));
-    /* once it leaves the sleeve it falls by itself, so it never hangs in the air when scrolling pauses */
-    const down = p > .02; falling = fallen !== (down ? 1 : 0); const landed = fallen; fallen = Math.max(clamp(fallen + (down ? dt : -dt) / .62), clamp((p - .3) / .15)); if (landed < .9 && fallen >= .9 && down) play("needle", 1, 900);
-    const fall = fallen, drop = ease(clamp(fall * 1.15)), gravity = fall < .82 ? (fall / .82) ** 2 : 1 - .045 * Math.sin(Math.PI * (fall - .82) / .18), flying = fallen > 0 && swap < 1; el.rack.classList.toggle("lifted", fallen > 0); el.fly.style.visibility = flying ? "visible" : "hidden"; el.fly.style.opacity = "1";
-    if (flying) { const x = mix(453, SMALL.x, drop), y = mix(334, SMALL.y, gravity); el.fly.style.transform = `translate(${cx + (x - SMALL.x) * grow}px,${cy + (y - SMALL.y) * grow}px) scale(${mix(.92, SMALL.w, drop) * grow},${mix(1, SMALL.h, drop) * grow}) rotate(${60 + 80 * drop}deg)`; el.flyLabel.style.opacity = "1"; }
-    show(el.peg, fallen >= .98 && swap < 1 ? 1 : 0); el.peg.style.transform = `translate(${cx}px,${cy}px) scale(${grow})`;
-    const shrink = grow / SMALL.scale; el.deck.style.transform = `translate(${cx - BIG.x * shrink}px,${cy - BIG.y * shrink}px) scale(${shrink})`; show(view.player, pan < 1 ? swap : 0); el.dusk.style.opacity = "" + swap * (1 - pan);
-    const open = ease(clamp((p - .6) / .34)); el.lid.style.transform = open < 1 ? `perspective(2400px) rotateX(${(open - 1) * 88}deg)` : ""; show(el.lid, clamp(open * 6));
-    const talk = ease(clamp((p - .8) / .2)); show(el.playText, talk); show(el.change, talk); el.playText.style.transform = el.change.style.transform = `translateX(${(1 - talk) * 50}px)`;
-    /* 7. through the wall into the hall, where the ticket is handed over: a sealed envelope slides up from behind the piano,
+    /* 8. through the wall into the hall, where the ticket is handed over: a sealed envelope slides up from behind the piano,
        opens, and slides back down, leaving the ticket on the music desk. Then the stub tears off. */
     const h = ease(clamp((dive - .3) / .7)), rise = ease(part(16.05, 16.75)), unseal = ease(part(16.8, 17.25)), leave = ease(part(17.25, 17.85)), tear = ease(part(17.95, 18.35));
     const EDGE = 787, LEDGE = 745, fill = Math.max(cover, (900 - LEDGE) / (900 - EDGE), (LEDGE + 2 * low) / EDGE) * mix(1.22, 1, h);   // the piano's edge: where it is in the picture, and where it stands on the stage
@@ -130,9 +133,9 @@ declare global { interface Window { jumpTo(t: number): void } }
     show(el.ticket, rise > 0 ? 1 : 0); el.ticket.style.transform = `translate(${-32 * tear}px,${580 * (1 - rise) + 36 * (1 - leave) - 34 * Math.sin(Math.PI * clamp(leave * 1.02))}px)`;
     el.stub.style.transform = `translate(${30 * tear}px,0) rotate(${6 * tear}deg)`; show(el.touch, part(17.5, 17.85)); show(el.credit, part(17.9, 18.25));
     /* only the section in view can be clicked */
-    const on: Record<Place, boolean> = { home: now < .8, about: now > 2.6 && now < 4, experience: now > 4.4 && now < 5.9, skills: now > 6.5 && now < 8.3, projects: now > 9 && now < 10.9, player: now > 11.3 && now < 13.4, awards: now > 13.8 && now < 15.2, contact: now > 17.5 };
+    const on: Record<Place, boolean> = { home: now < .8, about: now > 2.6 && now < 4, projects: now > 4.7 && now < 6.5, player: now > 6.9 && now < 9, experience: now > 9.3 && now < 10.7, skills: now > 11.3 && now < 13.1, awards: now > 13.9 && now < 15.2, contact: now > 17.5 };
     for (const id of Object.keys(on) as Place[]) view[id].style.pointerEvents = on[id] ? "" : "none";
-    const here = now < 1.6 ? "home" : now < 4.3 ? "about" : now < 6.2 ? "experience" : now < 8.7 ? "skills" : now < 13.6 ? "projects" : now < 15.7 ? "awards" : "contact";
+    const here = now < 1.6 ? "home" : now < 4.3 ? "about" : now < 9.2 ? "projects" : now < 11 ? "experience" : now < 13.5 ? "skills" : now < 15.7 ? "awards" : "contact";
     if (here !== shownHere) { shownHere = here; tell(here); $$<HTMLAnchorElement>(".site nav a").forEach((a) => a.toggleAttribute("aria-current", a.hash === "#" + here)); }
   }
   /* phones: the ticket waits below until it scrolls into view */

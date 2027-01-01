@@ -9,7 +9,7 @@ export const PROFILE: Profile = {
   lastName: "Samson",
   headline: "Full-Stack Developer",
   intro: "Every good show starts backstage. That’s where you’ll find me, turning first ideas into finished web apps and games.",
-  about: "Student, co-founder, leader and artist. I study computer science at Batangas State University as a DOST Merit Scholar, build websites for small businesses with Camyx Solutions, and create games for people to enjoy. I’ve represented a class of 41 and led a digital literacy program for more than 30 residents. Away from code, I play the piano and compose music.",
+  about: "Student, co-founder, leader and artist. I study computer science at Batangas State University, build websites for small businesses, and create games for people to enjoy. I care about how something feels to use as much as how it works. Away from code, I play the piano and compose music.",
   location: "Silang, Cavite, Philippines",
   github: "https://github.com/notvyn",
   email: "johncalvinsamson@gmail.com",

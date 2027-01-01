@@ -10,6 +10,6 @@ const types = [...new Set(PROJECTS.map((p) => p.type).filter(Boolean))].sort().r
       <button type="button" class="lp" data-i={i} style={`--c: ${p.color}`} aria-label={p.name}><span class="floor"></span><span class="back"></span><span class="disc">{[8, 7, 6, 5].map((z) => <i style={`transform: translateZ(-${z}px)`}></i>)}<img loading="lazy" decoding="async" src={url("/scene/vinyl.webp")} alt="" /><img loading="lazy" decoding="async" class="disc-label" src={url(p.cover)} alt="" /></span><span class="top"></span><span class="open"></span><span class="spine"></span><span class="sleeve"><img loading="lazy" decoding="async" src={url(p.cover)} alt="" /></span></button>))}</div>
     <img loading="lazy" decoding="async" class="small-deck" src={url("/scene/turntable.webp")} alt="" />
     <div class="pick-text" aria-live="polite"><h3>{front.name}</h3><p>{front.line}</p><a class="btn" href="#player">Play this record</a></div>
-    <p class="tally"><span>1 of {PROJECTS.length}</span><a href="#awards" aria-label="Skip to awards">Skip</a></p></div>
+    <p class="tally"><span>1 of {PROJECTS.length}</span><a href="#experience" aria-label="Skip to experience">Skip</a></p></div>
   <div class="fly" aria-hidden="true"><img loading="lazy" decoding="async" src={url("/scene/vinyl.webp")} alt="" /><img loading="lazy" decoding="async" class="fly-label" src={url(front.cover)} alt="" /></div><span class="peg" aria-hidden="true"></span>
 </section>

@@ -25,7 +25,7 @@ export const Strings = (() => {
     pen.setTransform(dpr, 0, 0, dpr, 0, 0); if (!only) pen.clearRect(0, 0, w, h);
     const x0 = staged ? 0 : 640, anchor = staged ? 585 : 0, span = staged ? 1900 : w * 1.15;
     rows.forEach((_, i) => {
-      const y = ys[i] + (491 + i * 2 - ys[i]) * gather, sy = strip[i] - 20, a = amp[i]; if (only) { if (!only[i]) return; pen.clearRect(0, y - 40, w, 80); }
+      const y = ys[i] + (89 + i * 2 - ys[i]) * gather, sy = strip[i] - 20, a = amp[i]; if (only) { if (!only[i]) return; pen.clearRect(0, y - 40, w, 80); }
       const half = w / 2 * drawn[i] * (1 - .33 * gather), from = w / 2 - half, to = w / 2 + half; if (half < 1) return;
       pen.globalAlpha = 1;
       if (a < .15) { pen.drawImage(pic, x0 + from, sy, to - from, 40, from, y - 20, to - from, 40); return; }

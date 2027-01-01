@@ -187,7 +187,7 @@ html:not(.opening-on) .flicker { animation: lamp 8s linear infinite; }
 .staged .heading { font-size: 61px; }
 .staged .wide { display: block; position: absolute; left: -280px; top: 0; width: 2000px; height: 900px; max-width: none; }
 /* very wide screens: pictures fade out instead of ending in a hard edge */
-.staged img.wide, .staged .small-deck, .staged .deck .base { -webkit-mask-image: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); mask-image: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); }
+.staged img.wide, .film-on .rail::before, .staged .rail::after, .staged .small-deck, .staged .deck .base { -webkit-mask-image: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); mask-image: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); }
 .film-on .wallpaper { -webkit-mask-image: linear-gradient(90deg, #0000, #000 4%, #000 96%, #0000); mask-image: linear-gradient(90deg, #0000, #000 4%, #000 96%, #0000); }
 .staged .cover { position: absolute; inset: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
 
@@ -206,7 +206,7 @@ html:not(.opening-on) .flicker { animation: lamp 8s linear infinite; }
 .staged .veil { background: linear-gradient(90deg, #0b0604fa 41%, #0b0604d0 44.6%, #0b060400 47.6%); }
 .staged .about .say { position: absolute; left: 100px; top: 235px; width: 430px; gap: 22px; }
 .staged .about .heading { font-size: 86px; line-height: .9; }
-.staged .about p { font-size: 20px; line-height: 1.6; }
+.staged .about p { max-width: 412px; font-size: 20px; line-height: 1.6; }
 
 .staged .rail { position: absolute; inset: 0; transform-origin: 50% 40%; }
 .staged .rail::after { content: ""; position: absolute; left: -280px; bottom: 0; width: 2000px; height: 240px; background: linear-gradient(#0b060400, var(--night)); }
@@ -298,8 +298,8 @@ html:not(.opening-on) .flicker { animation: lamp 8s linear infinite; }
 .staged .ticket-main h3 { font-size: 84px; }
 .staged .stub { width: 286px; min-height: 0; padding: 0 40px; font-size: 52px; line-height: 1; border-top: 0; border-left: 3px dashed #371512; transform-origin: 0 100%; }
 
-/* the ceiling above the rail, so it can rise from below without a hard edge */
-.film-on .experience::before { content: ""; position: absolute; left: -280px; top: -200px; width: 2000px; height: 201px; background: linear-gradient(#0b060400, #0b0604); }
+/* the ceiling above the shelf, so its wall can rise from below without a hard edge. It clears once the wall is up */
+.film-on .walk::before { content: ""; position: absolute; left: -1000px; top: -200px; z-index: 1; width: 3440px; height: 420px; background: linear-gradient(#0b060400, #0b0604 200px, #0b060400); opacity: var(--roof, 0); pointer-events: none; }
 
 .film-on .rail::before { content: ""; position: absolute; left: -280px; top: 0; z-index: 1; width: 2000px; height: 90px; background: linear-gradient(#0b0604, #0b060400); }
 
@@ -309,11 +309,12 @@ html:not(.opening-on) .flicker { animation: lamp 8s linear infinite; }
 .film-on .film { height: var(--film); }
 .still-on .stage { zoom: var(--s); }
 .film-on .scene { position: absolute; left: 0; top: 0; overflow: visible; will-change: transform, opacity; }
-.film-on .walk { position: absolute; inset: 0; z-index: 5; transform-origin: 720px 658px; }
-.film-on .hero { z-index: 3; } .film-on .about { z-index: 2; } .film-on .experience { z-index: 4; } .film-on .skills { z-index: 3; } .film-on .contact { z-index: 7; }
-.film-on .awards .wallpaper, .film-on .player .wallpaper { display: none; }
+.film-on .walk { position: absolute; inset: 0; z-index: 5; } .film-on .awards { z-index: 5; transform-origin: 720px 658px; }
+.film-on .hero { z-index: 3; } .film-on .about { z-index: 2; } .film-on .experience { z-index: 6; } .film-on .skills { z-index: 3; } .film-on .contact { z-index: 7; }
+.film-on .player .wallpaper { display: none; }
 .still-on .player { position: relative; }
-.still-on .awards .wallpaper { left: -1720px; }
+.staged .awards .wallpaper { left: -1720px; }
+@media (min-aspect-ratio: 2/1) { .film-on .awards .wallpaper { -webkit-mask-image: linear-gradient(90deg, #0000 48.7%, #000 54%, #000 96%, #0000); mask-image: linear-gradient(90deg, #0000 48.7%, #000 54%, #000 96%, #0000); } }   /* the end of the shelf would show at the left */
 
 /* ------------------------------------------------ 3. what answers the pointer */
 @media (hover: hover) {

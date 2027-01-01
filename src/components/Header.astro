@@ -3,12 +3,12 @@
 import Logo from "./Logo.astro";
 import Sound from "./Sound.astro";
 import { PROFILE } from "../content";
-import { SECTIONS, url } from "../lib/site";
+import { MENU, url } from "../lib/site";
 interface Props { home?: boolean }
 const { home = false } = Astro.props, to = (id: string) => home ? "#" + id : url("/#" + id);
 ---
 <header class="site">
   <a class="logo" href={home ? "#home" : url("/")} aria-label={`${PROFILE.firstNames} ${PROFILE.lastName}, home`}><Logo /></a>
-  <nav class="glass-bar" aria-label="Main">{SECTIONS.slice(1).map(([id, text]) => <a href={to(id)}>{text}</a>)}</nav>
+  <nav class="glass-bar" aria-label="Main">{MENU.map(([id, text]) => <a href={to(id)}>{text}</a>)}{PROFILE.resume && <a href={url(PROFILE.resume)} target="_blank" rel="noopener">Résumé</a>}</nav>
   <div class="glass-bar"><Sound /></div>
 </header>
