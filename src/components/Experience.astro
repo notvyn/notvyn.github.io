@@ -4,7 +4,7 @@ import { url } from "../lib/site";
 const n = EXPERIENCE.length, gap = n > 1 ? Math.min(396, 1048 / (n - 1)) : 0, first = 532 - gap * (n - 1) / 2;
 ---
 <section class="scene experience" id="experience">
-  <div class="rail"><img loading="lazy" decoding="async" class="wide" src={url("/scene/rail.webp")} alt="" /></div>
+  <div class="rail"><img loading="lazy" decoding="async" class="wide" src={url("/scene/rail-stage.webp")} alt="" /></div>
   <h2 class="heading">Experience, <em>backstage</em></h2>
   <div class="passes">{EXPERIENCE.map((e, i) => { const photo = e.photo?.src; return (   // a pass turns once it has a photo
     <article class="pass" style={`--x: ${Math.round(first + gap * i)}px`}><img class="ribbon" loading="lazy" decoding="async" src={url("/scene/pass.webp")} alt="" />

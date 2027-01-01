@@ -71,7 +71,7 @@ addEventListener("pointerdown", (e) => { bar = e.pointerType === "mouse" && (e.c
 
 /* ---- the shelf ---- */
 interface Shelf { front: { x: number; z: number; turn: number }; row: { x: number; turn: number }; gap: number; pull: number; lift: number }
-const things = records.map((el) => ({ el, disc: $(".disc", el), out: 0, speed: 0, tip: 0, drawn: "" }));
+const things = records.map((el) => ({ el, disc: $(".disc", el), out: 0, speed: 0, tip: 0, drawn: "", ajar: false }));
 const pick = $(".pick-text"), heading = $("h3", pick), line = $("p", pick), cta = $<HTMLAnchorElement>(".btn", pick), ctaWords = cta.textContent!, rack = $(".rack");
 let thumbs = 0, aim = { turn: 0, tip: 0 }, over = -1, clock = 0, running = 0, later = 0, fresh = true, said = 0, voice = 1;
 const lean = { turn: 0, tip: 0 }, unit = (x: number) => Math.min(1, Math.max(0, x)), soft = (x: number) => x * x * x * (x * (6 * x - 15) + 10), mix = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -102,6 +102,7 @@ function pose(dt: number) {
     if (i === current && goal < 1) still = false; const g = spot(k, t.out, s), front = unit((t.out - .8) * 5);
     const now = `translate3d(${g.x.toFixed(2)}px,${g.y.toFixed(2)}px,${g.z.toFixed(2)}px) rotateX(${(lean.tip * front).toFixed(2)}deg) rotateY(${(g.turn + lean.turn * front).toFixed(2)}deg)`;
     if (now !== t.drawn) { t.drawn = now; t.el.style.transform = now; t.el.style.zIndex = String(k + 1); }
+    const ajar = t.out > .02; if (ajar !== t.ajar) { t.ajar = ajar; t.el.classList.toggle("ajar", ajar); }
     if (staged()) { const d = soft(unit((t.out - .86) / .14)); if (d !== t.tip) { t.tip = d; t.disc.style.transform = `translateX(${(150 * d).toFixed(2)}px) rotate(${(60 * d).toFixed(2)}deg)`; } }   // the disc looks out once the album stands in front
   });
   return still;

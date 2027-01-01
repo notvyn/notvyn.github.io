@@ -1,13 +1,13 @@
 ---
 import { INVITE, PROJECTS } from "../content";
 import { url } from "../lib/site";
-const types = [...new Set(PROJECTS.map((p) => p.type).filter(Boolean))].sort().reverse(), front = PROJECTS[0], albums = [...PROJECTS, INVITE];   // the last album is the visitor's own
+const types = [...new Set(PROJECTS.map((p) => p.type).filter(Boolean))].sort().reverse(), front = PROJECTS[0], shade = (c: string, k: number) => "#" + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(c.slice(i, i + 2), 16) * k)).toString(16).padStart(2, "0")).join(""), albums = [...PROJECTS, INVITE];   // the last album is the visitor's own
 ---
-<section class="scene projects" id="projects"><img loading="lazy" decoding="async" class="wallpaper" src={url("/scene/wall.webp")} alt="" />
+<section class="scene projects" id="projects"><img loading="lazy" decoding="async" class="wallpaper" src={url("/scene/wall-stage.webp")} alt="" />
   <div class="shelf-layer"><div class="wide dim"></div>
     <div class="shelf-head"><h2 class="heading">Selected <em>projects</em></h2><div class="filters" role="group" aria-label="Filter projects"><button type="button" data-type="" aria-pressed="true">All</button>{types.map((t) => <button type="button" data-type={t} aria-pressed="false">{t}</button>)}</div></div>
     <div class="rack">{albums.map((p, i) => (
-      <button type="button" class="lp" data-i={i} style={`--c: ${p.color}`} aria-label={p.name}><span class="floor"></span><span class="back"></span><span class="disc">{[8, 7, 6, 5].map((z) => <i style={`transform: translateZ(-${z}px)`}></i>)}<img loading="lazy" decoding="async" src={url("/scene/vinyl.webp")} alt="" /><img loading="lazy" decoding="async" class="disc-label" src={url(p.cover)} alt="" /></span><span class="top"></span><span class="open"></span><span class="spine"></span><span class="sleeve"><img loading="lazy" decoding="async" src={url(p.cover)} alt="" /></span></button>))}</div>
+      <button type="button" class="lp" data-i={i} style={`--c: ${p.color}; --dark-side: ${shade(p.color, .5)}; --top-side: ${shade(p.color, 1.25)}`} aria-label={p.name}><span class="floor"></span><span class="back"></span><span class="disc">{[8, 7, 6, 5].map((z) => <i style={`transform: translateZ(-${z}px)`}></i>)}<img loading="lazy" decoding="async" src={url("/scene/vinyl.webp")} alt="" /><img loading="lazy" decoding="async" class="disc-label" src={url(p.cover)} alt="" /></span><span class="top"></span><span class="open"></span><span class="spine"></span><span class="sleeve"><img loading="lazy" decoding="async" src={url(p.cover)} alt="" /></span></button>))}</div>
     <img loading="lazy" decoding="async" class="small-deck" src={url("/scene/turntable.webp")} alt="" />
     <div class="pick-text" aria-live="polite"><h3>{front.name}</h3><p>{front.line}</p><a class="btn" href="#player">Play this record</a></div>
     <p class="tally"><span>1 of {PROJECTS.length}</span><a href="#experience" aria-label="Skip to experience">Skip</a></p></div>

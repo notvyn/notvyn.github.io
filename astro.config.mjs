@@ -6,5 +6,6 @@ export default defineConfig({
   site: process.env.SITE_URL || "https://notvyn.github.io",
   base: process.env.SITE_BASE || "/",
   trailingSlash: "ignore",
+  build: { inlineStylesheets: "always" },   // the styles travel with the page, so nothing has to wait for a second file
   prefetch: { prefetchAll: true },   // pages load as soon as the pointer rests on their link
 });

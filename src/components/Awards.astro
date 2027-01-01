@@ -5,6 +5,6 @@ import { AWARDS } from "../content";
 import { url } from "../lib/site";
 const many = AWARDS.length > 9;
 ---
-<section class="scene awards" id="awards"><img loading="lazy" decoding="async" class="wallpaper" src={url("/scene/wall.webp")} alt="" /><h2 class="heading">Awards <em>&amp; recognition</em></h2>
+<section class="scene awards" id="awards"><img loading="lazy" decoding="async" class="wallpaper" src={url("/scene/wall-stage.webp")} alt="" /><h2 class="heading">Awards <em>&amp; recognition</em></h2>
   <Certificate awards={many ? AWARDS.slice(0, 8) : AWARDS} more={many ? AWARDS.length : undefined} />
 </section>

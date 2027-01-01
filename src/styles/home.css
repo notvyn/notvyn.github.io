@@ -144,14 +144,16 @@ html:not(.opening-on) .flicker { animation: lamp 8s linear infinite; }
 .hall-front, .envelope, .rest { display: none; }
 /* the piano's music desk. The envelope, and then the ticket, stand against it on the piano's edge (y = 745) */
 .staged .rest { display: block; position: absolute; left: 50px; width: 1340px; pointer-events: none; }
-.staged .rest-back { top: 296px; height: 635px; filter: drop-shadow(0 0 40px #000c); }
+.staged .rest-back { top: 296px; height: 635px; }
+/* the shadows sit on what does not move by itself, so they are painted once and then only carried along */
+.rest-back svg { filter: drop-shadow(0 0 40px #000c); } .film-on :is(.rest-back, .envelope, .ticket, .stub) { will-change: transform; }
 .rest-back svg { display: block; width: 100%; height: 100%; }
 .staged .hall-front { display: block; position: absolute; inset: 0; z-index: 6; pointer-events: none; -webkit-clip-path: inset(87.45% 0 0); clip-path: inset(87.45% 0 0); }
 .hall-front img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 /* the envelope: back, flap, ticket, front, piano */
 .film-on .envelope { display: block; position: absolute; left: 137px; top: 366px; width: 1166px; height: 396px; visibility: hidden; pointer-events: none; }
 .envelope > svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.envelope.back { z-index: 1; filter: drop-shadow(0 0 30px #000b); } .envelope.front { z-index: 3; } .film-on .ticket { z-index: 2; }
+.envelope.back { z-index: 1; } .envelope.back > svg { filter: drop-shadow(0 0 30px #000b); } .envelope.front { z-index: 3; } .film-on .ticket { z-index: 2; }
 .envelope.back .lining { fill: #3c070d; } .envelope.back .shade { fill: #0004; }
 .envelope.front path { fill: url(#env-side); filter: drop-shadow(0 -3px 5px #0007); } .envelope.front .fold { fill: none; stroke: #d9a052; stroke-opacity: .75; stroke-width: 1.5; filter: none; } .envelope.front .base { fill: url(#env-base); filter: drop-shadow(0 -3px 5px #0008); }
 .film-on .envelope.flap { z-index: 4; height: 237px; transform-origin: 50% 0; transform-style: preserve-3d; }
@@ -186,9 +188,8 @@ html:not(.opening-on) .flicker { animation: lamp 8s linear infinite; }
 .staged .scene { width: 1440px; height: 900px; min-height: 0; padding: 0; overflow: clip; background: none; }
 .staged .heading { font-size: 61px; }
 .staged .wide { display: block; position: absolute; left: -280px; top: 0; width: 2000px; height: 900px; max-width: none; }
-/* very wide screens: pictures fade out instead of ending in a hard edge */
-.staged img.wide, .film-on .rail::before, .staged .rail::after, .staged .small-deck, .staged .deck .base { -webkit-mask-image: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); mask-image: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); }
-.film-on .wallpaper { -webkit-mask-image: linear-gradient(90deg, #0000, #000 4%, #000 96%, #0000); mask-image: linear-gradient(90deg, #0000, #000 4%, #000 96%, #0000); }
+/* very wide screens: pictures fade out instead of ending in a hard edge. In the pictures themselves (wall-stage, rail-stage, turntable, player) the fade is part of the file, which is much lighter to draw than a mask */
+.film-on .rail::before, .staged .rail::after { -webkit-mask-image: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); mask-image: linear-gradient(90deg, #0000, #000 7%, #000 93%, #0000); }
 .staged .cover { position: absolute; inset: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
 
 .staged .hero { display: block; }
@@ -251,9 +252,9 @@ html:not(.opening-on) .flicker { animation: lamp 8s linear infinite; }
 .staged .lp .sleeve::after { content: ""; position: absolute; inset: 0; background: linear-gradient(112deg, #fff4 0, #fff0 24%, #fff0 60%, #ffffff24 72%, #fff0 84%), radial-gradient(circle at 50% 50%, #0000 62%, #0003 63.2%, #0000 66%), linear-gradient(90deg, #0006, #0000 3%); transition: background-color .35s; }
 .staged .lp:not(.now) .sleeve::after { background-color: #0000004d; }
 .staged .lp:not(.now):hover .sleeve::after { background-color: #0000; }
-.staged .lp .back { background: var(--c); transform: translateZ(-12px); filter: brightness(.5); box-shadow: 0 0 34px 10px #000b; }
+.staged .lp .back { background: var(--dark-side); transform: translateZ(-12px); box-shadow: 0 0 34px 10px #000b; }
 .staged .lp .spine { left: 0; top: 0; width: 12px; height: 100%; transform-origin: 0 0; transform: rotateY(90deg); background: linear-gradient(90deg, #fff5, #fff0 22%, #0005), linear-gradient(#0000 14px, #d9a052 14px 16px, #0000 16px 296px, #d9a052 296px 298px, #0000 298px), var(--c); }
-.staged .lp .top { left: 0; top: 0; width: 100%; height: 12px; transform-origin: 0 0; transform: rotateX(-90deg); filter: brightness(1.25); background: linear-gradient(#fff6, #fff0 2px, #0006 3px 9px, #fff3 10px), var(--c); }
+.staged .lp .top { left: 0; top: 0; width: 100%; height: 12px; transform-origin: 0 0; transform: rotateX(-90deg); background: linear-gradient(#fff6, #fff0 2px, #0006 3px 9px, #fff3 10px), var(--top-side); }
 .staged .lp .open { right: 0; top: 0; width: 12px; height: 100%; transform-origin: 100% 0; transform: rotateY(-90deg); background: linear-gradient(90deg, #e8d3ad 0 2px, #0c0604 2px 10px, #cdb086 10px); }
 .staged .lp .floor { left: -14px; bottom: -14px; width: calc(100% + 40px); height: 70px; transform-origin: 50% 100%; transform: translateY(-14px) rotateX(90deg); background: radial-gradient(closest-side, #000d, #0000); }
 .staged .lp .disc { left: 5px; top: 5px; width: 302px; height: 302px; transform-style: preserve-3d; }
@@ -261,6 +262,8 @@ html:not(.opening-on) .flicker { animation: lamp 8s linear infinite; }
 .staged .lp .disc i { background: #0a0705; box-shadow: inset 0 0 0 1px #3a2a20; }
 .staged .lp .disc img { transform: translateZ(-4px); }
 .staged .tucked .disc { transform: none !important; }
+/* what nobody can see is not drawn: a record inside its sleeve, and the open side of an album in the row */
+.staged .lp:not(.ajar) .disc, .staged .lp:not(.ajar) .open { visibility: hidden; }
 .staged .lifted .lp.now .disc { visibility: hidden; }
 .staged .small-deck { display: block; position: absolute; left: -280px; top: 498px; width: 2000px; height: 420px; max-width: none; }
 .staged .fly { display: block; position: absolute; left: 0; top: 0; width: 300px; height: 300px; margin: -150px 0 0 -150px; visibility: hidden; }
@@ -293,6 +296,7 @@ html:not(.opening-on) .flicker { animation: lamp 8s linear infinite; }
 .still-on .ticket { transform: none; }
 .still-on .contact .cover { transform-origin: 720px 787px; transform: translateY(-42px) scale(1.372); }
 .staged .ticket { position: absolute; left: 170px; top: 343px; display: flex; width: 1100px; max-width: none; height: 400px; }
+.film-on .ticket { filter: none; } .film-on .ticket::before { content: ""; position: absolute; left: 0; top: 0; z-index: -1; width: 814px; height: 400px; box-shadow: 0 18px 40px #000a; } .film-on .ticket-main { position: relative; z-index: 1; } .film-on .stub { box-shadow: 0 18px 40px #000a; }
 .staged .ticket-main { width: 814px; min-height: 0; padding: 48px 58px 50px; gap: 0; }
 .staged .ticket-main .top { font-size: 17px; letter-spacing: .04em; }
 .staged .ticket-main h3 { font-size: 84px; }
@@ -316,7 +320,7 @@ html:not(.opening-on) .flicker { animation: lamp 8s linear infinite; }
 .film-on .player .wallpaper { display: none; }
 .still-on .player { position: relative; }
 .staged .awards .wallpaper { left: -1720px; }
-@media (min-aspect-ratio: 2/1) { .film-on .awards .wallpaper { -webkit-mask-image: linear-gradient(90deg, #0000 48.7%, #000 54%, #000 96%, #0000); mask-image: linear-gradient(90deg, #0000 48.7%, #000 54%, #000 96%, #0000); } }   /* the end of the shelf would show at the left */
+@media (min-aspect-ratio: 2/1) { .film-on .awards .wallpaper { -webkit-mask-image: linear-gradient(90deg, #0000 48.7%, #000 54%); mask-image: linear-gradient(90deg, #0000 48.7%, #000 54%); } }   /* the end of the shelf would show at the left */
 
 /* ------------------------------------------------ 3. what answers the pointer */
 @media (hover: hover) {
