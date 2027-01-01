@@ -10,5 +10,5 @@ export const isVideo = (src: string) => /\.(mp4|webm)$/i.test(src);
 export const FILM = { end: 18.4, shelf: 5.4, step: .4, wall: 14.5, lights: 1.4 };
 
 export const SECTIONS = [["home", "Home"], ["about", "About"], ["projects", "Projects"], ["experience", "Experience"], ["skills", "Skills"], ["awards", "Awards"], ["contact", "Contact"]] as const;
-/** The links in the menu. Home is the logo, and the awards are only reached by scrolling or by their peg */
-export const MENU = SECTIONS.filter(([id]) => id !== "home" && id !== "awards");
+/** The links in the menu. Home is the logo */
+export const MENU = SECTIONS.filter(([id]) => id !== "home");
